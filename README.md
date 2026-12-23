@@ -95,7 +95,7 @@ Features and development priorities may change throughout the beta period.
 | Version | 2.0.0 |
 | Release Type | Beta |
 | Platform | Web |
-| Repository | `itsu19971223/markdown-editor` |
+| Repository | `itsu19971223/Qubrix-Notes` |
 | Status | Active Development |
 
 ## Disclaimer
