@@ -11,12 +11,12 @@
     <title>Editor - Qubrix Notes</title>
     <link
       rel="stylesheet"
-      href="{{ url_for('static', filename='css/style.css') }}?v=13"
+      href="{{ url_for('static', filename='css/style.css') }}?v=12"
     />
     <link rel="stylesheet" href="{{ url_for('static', filename='css/workspace-tools.css') }}?v=1" />
     {% if editor_mode == 'word' %}<link href="https://cdn.jsdelivr.net/npm/quill@2.0.3/dist/quill.snow.css" rel="stylesheet" />{% endif %}
   </head>
-  <body class="editor-page" data-editor-mode="{{ editor_mode }}" data-can-edit="{{ 'true' if can_edit else 'false' }}">
+  <body class="editor-page" data-editor-mode="{{ editor_mode }}">
     <header class="editor-header">
       <div class="editor-header-left">
         <h1 class="editor-title">
@@ -39,15 +39,9 @@
             placeholder="Untitled"
             aria-label="Document title"
             value="{{ document.title if document else '' }}"
-            {% if not can_edit %}readonly{% endif %}
           />
-          <button type="button" id="save-doc-btn" class="save-doc-button" {% if not can_edit %}hidden{% endif %}>Save</button>
-          {% if is_owner %}
-          <button type="button" id="share-doc-btn" class="share-doc-button" {% if not document %}disabled title="Save the note before sharing it."{% endif %}>Share</button>
-          {% endif %}
+          <button type="button" id="save-doc-btn" class="save-doc-button">Save</button>
           <span id="save-status" role="status" aria-live="polite"></span>
-          <button type="button" id="use-latest-update" class="discard-doc-button" hidden>Use latest version</button>
-          <span id="live-collaborators" class="live-collaborators" aria-label="Active collaborators"></span>
           <select id="download-format" aria-label="Download format">
             <option value="md">Markdown (.md)</option>
             <option value="txt">Text (.txt)</option>
@@ -100,10 +94,8 @@
             placeholder="Start writing..."
             aria-label="Markdown input"
             data-document-id="{{ document.id if document else '' }}"
-            data-document-version="{{ document.updated_at.isoformat() if document and document.updated_at else '' }}"
             data-editor-mode="{{ editor_mode }}"
-            data-can-edit="{{ 'true' if can_edit else 'false' }}"
-          {% if not can_edit %}readonly{% endif %}>{{ document.content if document else '' }}</textarea>
+          >{{ document.content if document else '' }}</textarea>
         </div>
       </section>
       <section class="md-reader-container" aria-label="Markdown preview">
@@ -114,38 +106,17 @@
       <span>Qubrix Notes</span>
       <span>&copy; 2026 itsu19971223, uSER12157, 123Gamer911</span>
     </footer>
-    {% if is_owner %}
-    <dialog id="share-dialog" class="share-dialog" aria-labelledby="share-dialog-title">
-      <form id="share-invite-form" class="share-invite-form">
-        <h2 id="share-dialog-title">Share this note</h2>
-        <p>Invite an existing Qubrix Notes user to view or edit this note.</p>
-        <label for="share-email">Account email</label>
-        <input id="share-email" name="email" type="email" autocomplete="off" required />
-        <label for="share-permission">Permission</label>
-        <select id="share-permission" name="permission">
-          <option value="edit">Can edit</option>
-          <option value="view">Can view</option>
-        </select>
-        <button type="submit" class="save-doc-button">Invite</button>
-        <output id="share-feedback" role="status" aria-live="polite"></output>
-        <h3>People with access</h3>
-        <ul id="collaborator-list" class="collaborator-list"></ul>
-        <button type="button" id="close-share-dialog" class="discard-doc-button">Done</button>
-      </form>
-    </dialog>
-    {% endif %}
     <script
-      {% if editor_mode == 'word' %}src="https://cdn.jsdelivr.net/npm/quill@2.0.3/dist/quill.js"{% else %}src="{{ url_for('static', filename='js/workspace-tools.js') }}?v=3"{% endif %}
+      {% if editor_mode == 'word' %}src="https://cdn.jsdelivr.net/npm/quill@2.0.3/dist/quill.js"{% else %}src="{{ url_for('static', filename='js/workspace-tools.js') }}?v=2"{% endif %}
       defer
     ></script>
-    {% if editor_mode == 'word' %}<script src="{{ url_for('static', filename='js/workspace-tools.js') }}?v=3" defer></script>{% endif %}
+    {% if editor_mode == 'word' %}<script src="{{ url_for('static', filename='js/workspace-tools.js') }}?v=2" defer></script>{% endif %}
     <script
-      src="{{ url_for('static', filename='js/main.js') }}?v=18"
+      src="{{ url_for('static', filename='js/main.js') }}?v=17"
       defer
     ></script>
-    <script src="{{ url_for('static', filename='js/collaboration.js') }}?v=2" defer></script>
       <script src="{{ url_for('static', filename='js/languages/ja.js') }}?v=3"></script>
       <script src="{{ url_for('static', filename='js/languages/ta.js') }}?v=3"></script>
-      <script src="{{ url_for('static', filename='js/i18n.js') }}?v=4"></script>
+      <script src="{{ url_for('static', filename='js/i18n.js') }}?v=3"></script>
   </body>
 </html>
