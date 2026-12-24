@@ -533,13 +533,33 @@ const initializePage = () => {
   const mdReading = document.querySelector(".reading-interface");
 
   if (mdWriting && mdReading) {
-    const canEditDocument = mdWriting.dataset.canEdit !== "false";
-    if (!canEditDocument) {
-      mdWriting.readOnly = true;
-      const titleInput = document.getElementById("doc-title");
-      if (titleInput) titleInput.readOnly = true;
-    }
     mdWriting.dataset.dirty = "false";
+
+    // Older Word-mode saves can contain HTML while being opened in the
+    // Markdown editor. Convert simple rich-text blocks to readable text so
+    // users don't see literal tags such as <p>...</p> in the editor.
+    if (
+      mdWriting.dataset.editorMode === "markdown" &&
+      /<\/?(?:p|div|br|strong|em|b|i|u|h[1-6]|ul|ol|li|blockquote)\b/i.test(mdWriting.value)
+    ) {
+      const parsedHtml = new DOMParser().parseFromString(mdWriting.value, "text/html");
+      const blockTags = "p,div,h1,h2,h3,h4,h5,h6,li,blockquote";
+      parsedHtml.body.querySelectorAll(blockTags).forEach((block) => {
+        block.appendChild(document.createTextNode("\n"));
+      });
+      parsedHtml.body.querySelectorAll("br").forEach((breakTag) => {
+        breakTag.replaceWith(document.createTextNode("\n"));
+      });
+      const plainText = parsedHtml.body.textContent
+        .replace(/\u00a0/g, " ")
+        .replace(/[ \t]+\n/g, "\n")
+        .replace(/\n{3,}/g, "\n\n")
+        .trim();
+      if (plainText && plainText !== mdWriting.value.trim()) {
+        mdWriting.value = plainText;
+        mdWriting.dataset.dirty = "true";
+      }
+    }
 
     const getSyncScrollSetting = () => {
       try {
@@ -597,27 +617,13 @@ const initializePage = () => {
       (titleInput?.value.trim() || "Untitled") !== savedTitleSnapshot;
     let saveInProgress = false;
 
-    window.qubrixApplyRemoteDocument = (remoteDocument, force = false) => {
-      if (!remoteDocument || typeof remoteDocument.content !== "string") return false;
-      if (!force && canEditDocument && (hasUnsavedChanges() || saveInProgress)) return false;
-      mdWriting.value = remoteDocument.content;
-      if (titleInput && typeof remoteDocument.title === "string") titleInput.value = remoteDocument.title;
-      savedContentSnapshot = mdWriting.value;
-      savedTitleSnapshot = titleInput?.value.trim() || "Untitled";
-      mdWriting.dataset.documentVersion = remoteDocument.updated_at || mdWriting.dataset.documentVersion;
-      mdWriting.dataset.dirty = "false";
-      updatePreview();
-      document.dispatchEvent(new CustomEvent("qubrix:remote-document", { detail: remoteDocument }));
-      return true;
-    };
-
     if (titleInput) {
       titleInput.addEventListener("input", () => {
         mdWriting.dataset.dirty = "true";
       });
     }
 
-    if (titleInput && saveButton && saveStatus && canEditDocument) {
+    if (titleInput && saveButton && saveStatus) {
       const saveDocument = async () => {
         if (saveInProgress) return false;
         saveInProgress = true;
@@ -637,20 +643,16 @@ const initializePage = () => {
               title: savedTitle,
               content: savedContent,
               editor_mode: mdWriting.dataset.editorMode || "markdown",
-              updated_at: mdWriting.dataset.documentVersion || null,
             }),
           });
           const result = await response.json();
           if (!response.ok) {
-            const error = new Error(result.message || `Save failed (HTTP ${response.status}).`);
-            error.status = response.status;
-            throw error;
+            throw new Error(
+              result.message || `Save failed (HTTP ${response.status}).`,
+            );
           }
 
           mdWriting.dataset.documentId = String(result.id);
-          mdWriting.dataset.documentVersion = result.updated_at || "";
-          const shareButton = document.getElementById("share-doc-btn");
-          if (shareButton) shareButton.disabled = false;
           savedContentSnapshot = savedContent;
           savedTitleSnapshot = savedTitle;
           const contentChanged = mdWriting.value !== savedContent;
@@ -662,17 +664,12 @@ const initializePage = () => {
         } catch (error) {
           console.error("Could not save document:", error);
           saveStatus.textContent = error.message || "Could not save document.";
-          if (error.status === 409) {
-            mdWriting.dataset.syncConflict = "true";
-            document.dispatchEvent(new CustomEvent("qubrix:sync-conflict"));
-          }
           return false;
         } finally {
           saveInProgress = false;
           saveButton.disabled = false;
         }
       };
-      window.qubrixSaveDocument = saveDocument;
 
       const discardDialog = document.getElementById("discard-changes-dialog");
       const saveChangesButton = document.getElementById("save-changes-btn");
