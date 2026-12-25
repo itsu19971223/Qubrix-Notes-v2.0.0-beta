@@ -1,7 +1,9 @@
 import importlib
 import os
+import smtplib
 import traceback
 from datetime import datetime, timezone
+from email.message import EmailMessage
 
 try:
     psycopg = importlib.import_module("psycopg")
@@ -25,6 +27,7 @@ from flask import (
     url_for,
 )
 from werkzeug.security import check_password_hash, generate_password_hash
+from itsdangerous import BadSignature, SignatureExpired, URLSafeTimedSerializer
 
 app = Flask(__name__)
 
@@ -51,6 +54,28 @@ def get_secret_key():
     return secret_key
 
 app.secret_key = get_secret_key()
+
+def password_reset_serializer():
+    return URLSafeTimedSerializer(app.secret_key, salt="qubrix-password-reset")
+
+def send_password_reset_email(recipient, reset_url):
+    required = ("SMTP_HOST", "SMTP_USERNAME", "SMTP_PASSWORD", "MAIL_FROM")
+    if any(not os.environ.get(key) for key in required):
+        raise RuntimeError("Password reset email settings are not configured.")
+
+    message = EmailMessage()
+    message["Subject"] = "Reset your Qubrix Notes password"
+    message["From"] = os.environ["MAIL_FROM"]
+    message["To"] = recipient
+    message.set_content(
+        "We received a request to reset your Qubrix Notes password.\n\n"
+        f"Use this link within 30 minutes: {reset_url}\n\n"
+        "If you did not request this, you can ignore this email."
+    )
+    with smtplib.SMTP(os.environ["SMTP_HOST"], int(os.environ.get("SMTP_PORT", "587"))) as smtp:
+        smtp.starttls()
+        smtp.login(os.environ["SMTP_USERNAME"], os.environ["SMTP_PASSWORD"])
+        smtp.send_message(message)
 
 @app.template_filter("relative_time")
 def relative_time(value):
@@ -1098,6 +1123,66 @@ def login():
         return redirect(url_for("login"))
 
     return render_template("login.html")
+
+@app.route("/forgot-password", methods=["GET", "POST"])
+def forgot_password():
+    if request.method == "POST":
+        email = request.form.get("email", "").strip().lower()
+        if not email:
+            flash("Enter your email address.")
+            return redirect(url_for("forgot_password"))
+
+        conn = get_db_connection()
+        try:
+            user = conn.execute(
+                "SELECT email FROM public.users WHERE email = %s", (email,)
+            ).fetchone()
+        finally:
+            conn.close()
+
+        if user:
+            token = password_reset_serializer().dumps(email)
+            reset_url = url_for("reset_password", token=token, _external=True)
+            try:
+                send_password_reset_email(email, reset_url)
+            except Exception:
+                traceback.print_exc()
+
+        flash("If an account exists for that email, a password reset link has been sent.")
+        return redirect(url_for("forgot_password"))
+
+    return render_template("forgot_password.html")
+
+@app.route("/reset-password/<token>", methods=["GET", "POST"])
+def reset_password(token):
+    try:
+        email = password_reset_serializer().loads(token, max_age=1800)
+    except (BadSignature, SignatureExpired):
+        return render_template("reset_password.html", invalid_link=True), 400
+
+    if request.method == "POST":
+        password = request.form.get("password", "")
+        confirm_password = request.form.get("confirm_password", "")
+        if len(password) < 8:
+            flash("Choose a password with at least 8 characters.")
+            return render_template("reset_password.html", invalid_link=False)
+        if password != confirm_password:
+            flash("The passwords do not match.")
+            return render_template("reset_password.html", invalid_link=False)
+
+        conn = get_db_connection()
+        try:
+            conn.execute(
+                "UPDATE public.users SET password_hash = %s WHERE email = %s",
+                (generate_password_hash(password), email),
+            )
+            conn.commit()
+        finally:
+            conn.close()
+        flash("Your password has been reset. Log in with your new password.")
+        return redirect(url_for("login"))
+
+    return render_template("reset_password.html", invalid_link=False)
 
 if __name__ == "__main__":
     app.run(

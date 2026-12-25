@@ -53,6 +53,16 @@ Qubrix Notes is developed using a combination of frontend and backend technologi
 
 The application uses Flask for its backend, with Supabase PostgreSQL for persistent data storage.
 
+### Password reset email
+
+Password recovery sends a time-limited link by SMTP. Configure these environment variables for the feature:
+
+- `SMTP_HOST` and `SMTP_PORT` (defaults to `587`)
+- `SMTP_USERNAME` and `SMTP_PASSWORD`
+- `MAIL_FROM`
+
+Reset links expire after 30 minutes. Set `SECRET_KEY` to a persistent secret in production so links remain valid across app restarts.
+
 User authentication is handled using password hashing with bcrypt.
 
 ## Beta Testing
