@@ -6,4 +6,5 @@ __pycache__/
 .pytest_cache/
 database.db
 /instance/secret_key
-.playwrite-mcp
+Qubrix-Notes-v2.0.0-beta/
+frgh.binary
