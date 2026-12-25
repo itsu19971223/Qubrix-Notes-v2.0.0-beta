@@ -11,7 +11,7 @@
     <title>Editor - Qubrix Notes</title>
     <link
       rel="stylesheet"
-      href="{{ url_for('static', filename='css/style.css') }}?v=12"
+      href="{{ url_for('static', filename='css/style.css') }}?v=13"
     />
     <link rel="stylesheet" href="{{ url_for('static', filename='css/workspace-tools.css') }}?v=1" />
     {% if editor_mode == 'word' %}<link href="https://cdn.jsdelivr.net/npm/quill@2.0.3/dist/quill.snow.css" rel="stylesheet" />{% endif %}
@@ -70,6 +70,14 @@
         <button type="button" id="discard-changes-btn" class="discard-doc-button">Discard Changes</button>
       </div>
     </dialog>
+    <dialog id="markdown-underline-dialog" class="discard-changes-dialog" aria-labelledby="markdown-underline-title" aria-describedby="markdown-underline-message">
+      <h2 id="markdown-underline-title">Underline formatting will be removed</h2>
+      <p id="markdown-underline-message">Markdown does not support underline formatting. The text will be downloaded without underlining. Do you want to download anyway?</p>
+      <div class="discard-changes-actions">
+        <button type="button" id="cancel-markdown-download" class="discard-doc-button">Cancel</button>
+        <button type="button" id="confirm-markdown-download" class="save-doc-button">Download anyway</button>
+      </div>
+    </dialog>
     <main class="editor-workspace">
       <section class="md-editor-container{% if editor_mode in ['todo', 'list'] %} tool-editor-container{% endif %}" aria-label="{{ 'Document editor' if editor_mode == 'word' else 'Markdown editor' }}">
         {% if editor_mode == 'todo' %}
@@ -107,12 +115,12 @@
       <span>&copy; 2026 itsu19971223, uSER12157, 123Gamer911</span>
     </footer>
     <script
-      {% if editor_mode == 'word' %}src="https://cdn.jsdelivr.net/npm/quill@2.0.3/dist/quill.js"{% else %}src="{{ url_for('static', filename='js/workspace-tools.js') }}?v=2"{% endif %}
+      {% if editor_mode == 'word' %}src="https://cdn.jsdelivr.net/npm/quill@2.0.3/dist/quill.js"{% else %}src="{{ url_for('static', filename='js/workspace-tools.js') }}?v=3"{% endif %}
       defer
     ></script>
-    {% if editor_mode == 'word' %}<script src="{{ url_for('static', filename='js/workspace-tools.js') }}?v=2" defer></script>{% endif %}
+    {% if editor_mode == 'word' %}<script src="{{ url_for('static', filename='js/workspace-tools.js') }}?v=3" defer></script>{% endif %}
     <script
-      src="{{ url_for('static', filename='js/main.js') }}?v=17"
+      src="{{ url_for('static', filename='js/main.js') }}?v=19"
       defer
     ></script>
       <script src="{{ url_for('static', filename='js/languages/ja.js') }}?v=3"></script>
