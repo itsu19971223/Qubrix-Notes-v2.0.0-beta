@@ -68,12 +68,11 @@ document.addEventListener("DOMContentLoaded", () => {
     };
 
     const closeMenu = () => {
-      closeTimeout = setTimeout(() => {
-        menuContainer.classList.remove("is-open");
-        menuOptions.classList.remove("is-open");
-        triggerBtn.setAttribute("aria-expanded", "false");
-        menuOptions.setAttribute("aria-hidden", "true");
-      }, 150);
+      clearTimeout(closeTimeout);
+      menuContainer.classList.remove("is-open");
+      menuOptions.classList.remove("is-open");
+      triggerBtn.setAttribute("aria-expanded", "false");
+      menuOptions.setAttribute("aria-hidden", "true");
     };
 
     triggerBtn.addEventListener("click", (event) => {
@@ -97,15 +96,6 @@ document.addEventListener("DOMContentLoaded", () => {
       }
     });
 
-    menuContainer.addEventListener("mouseenter", openMenu);
-    menuContainer.addEventListener("mouseleave", closeMenu);
-
-    menuContainer.addEventListener("focusin", openMenu);
-    menuContainer.addEventListener("focusout", (e) => {
-      if (!menuContainer.contains(e.relatedTarget)) {
-        closeMenu();
-      }
-    });
   }
 
   if (!savedDocumentsList || !savedDocumentsStatus) return;
