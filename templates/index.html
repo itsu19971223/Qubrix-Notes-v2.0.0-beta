@@ -42,12 +42,14 @@
           />
           <button type="button" id="save-doc-btn" class="save-doc-button">Save</button>
           <span id="save-status" role="status" aria-live="polite"></span>
+          {% if editor_mode not in ['todo', 'list'] %}
           <select id="download-format" aria-label="Download format">
             <option value="md">Markdown (.md)</option>
             <option value="txt">Text (.txt)</option>
             <option value="docx">Word (.docx)</option>
           </select>
           <button type="button" id="download-doc-btn" class="download-md-button">Download</button>
+          {% endif %}
         </div>
         <a class="editor-settings-link" href="{{ url_for('settings') }}">Settings</a>
         <form action="{{ url_for('logout') }}" method="post">
