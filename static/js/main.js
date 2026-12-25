@@ -391,14 +391,15 @@ const downloadFile = (content, filename, mimeType) => {
 const htmlToMarkdown = (html) => {
   const parsed = new DOMParser().parseFromString(html, "text/html");
   const inline = (node) => {
-    if (node.nodeType === Node.TEXT_NODE) return node.nodeValue.replace(/\u00a0/g, " ");
+    if (node.nodeType === Node.TEXT_NODE) return node.nodeValue.replace(/\u00a0/g, " ").replace(/[\uFEFF\u200B]/g, "");
     if (node.nodeType !== Node.ELEMENT_NODE) return "";
     const tag = node.tagName.toLowerCase();
     const content = Array.from(node.childNodes, inline).join("");
     if (tag === "br") return "\n";
     if (tag === "strong" || tag === "b") return `**${content}**`;
     if (tag === "em" || tag === "i") return `*${content}*`;
-    if (tag === "u") return `<u>${content}</u>`;
+    // Markdown has no underline syntax, so keep the text and omit the HTML tag.
+    if (tag === "u") return content;
     if (tag === "s" || tag === "del" || tag === "strike") return `~~${content}~~`;
     if (tag === "code") return `\`${content}\``;
     if (tag === "a") return node.getAttribute("href") ? `[${content}](${node.getAttribute("href")})` : content;
@@ -409,7 +410,7 @@ const htmlToMarkdown = (html) => {
     const output = [];
     Array.from(node.childNodes).forEach((child) => {
       if (child.nodeType === Node.TEXT_NODE) {
-        const text = child.nodeValue.replace(/\u00a0/g, " ").trim();
+        const text = child.nodeValue.replace(/\u00a0/g, " ").replace(/[\uFEFF\u200B]/g, "").trim();
         if (text) output.push(text);
         return;
       }
@@ -449,6 +450,45 @@ const getExportMarkdown = (source, mode) => {
     return htmlToMarkdown(content);
   }
   return source;
+};
+
+const containsUnderlineFormatting = (source, mode) => {
+  const content = source.trim();
+  if (!content) return false;
+  if (mode !== "word" && !/^\s*<(?:p|div|h[1-6]|ul|ol|blockquote|pre|u|span)\b/i.test(content)) {
+    return false;
+  }
+  const parsed = new DOMParser().parseFromString(content, "text/html");
+  return Boolean(parsed.body.querySelector("u, .ql-underline, [style*='text-decoration: underline'], [style*='text-decoration-line: underline']"));
+};
+
+const confirmMarkdownDownloadWithoutUnderline = () => {
+  const dialog = document.getElementById("markdown-underline-dialog");
+  const confirmButton = document.getElementById("confirm-markdown-download");
+  const cancelButton = document.getElementById("cancel-markdown-download");
+  if (!dialog || !confirmButton || !cancelButton || typeof dialog.showModal !== "function") {
+    return Promise.resolve(window.confirm("Markdown does not support underline formatting. The text will be downloaded without underlining. Do you want to download anyway?"));
+  }
+
+  return new Promise((resolve) => {
+    let settled = false;
+    const onConfirm = () => finish(true);
+    const onCancel = () => finish(false);
+    const finish = (shouldDownload) => {
+      if (settled) return;
+      settled = true;
+      confirmButton.removeEventListener("click", onConfirm);
+      cancelButton.removeEventListener("click", onCancel);
+      dialog.removeEventListener("cancel", onCancel);
+      dialog.close();
+      resolve(shouldDownload);
+    };
+    confirmButton.addEventListener("click", onConfirm);
+    cancelButton.addEventListener("click", onCancel);
+    dialog.addEventListener("cancel", onCancel);
+    dialog.showModal();
+    confirmButton.focus();
+  });
 };
 
 const initializePage = () => {
@@ -823,11 +863,16 @@ const initializePage = () => {
     }
 
     if (titleInput && downloadFormat && downloadButton) {
-      downloadButton.addEventListener("click", () => {
+      downloadButton.addEventListener("click", async () => {
         const format = downloadFormat.value;
+        const editorMode = mdWriting.dataset.editorMode || document.body.dataset.editorMode;
+        if (format === "md" && containsUnderlineFormatting(mdWriting.value, editorMode)) {
+          const shouldDownload = await confirmMarkdownDownloadWithoutUnderline();
+          if (!shouldDownload) return;
+        }
         const exportMarkdown = getExportMarkdown(
           mdWriting.value,
-          mdWriting.dataset.editorMode || document.body.dataset.editorMode,
+          editorMode,
         );
         const extension = format === "docx" ? "docx" : format;
         const title = (titleInput.value.trim() || "untitled")
