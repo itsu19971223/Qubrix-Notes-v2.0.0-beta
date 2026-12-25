@@ -385,6 +385,72 @@ const downloadFile = (content, filename, mimeType) => {
   window.setTimeout(() => URL.revokeObjectURL(url), 1000);
 };
 
+// Word mode stores Quill HTML while Markdown mode stores Markdown source.
+// Normalize rich text through Markdown so all three downloads share the same
+// readable content and DOCX can retain headings, lists, and inline emphasis.
+const htmlToMarkdown = (html) => {
+  const parsed = new DOMParser().parseFromString(html, "text/html");
+  const inline = (node) => {
+    if (node.nodeType === Node.TEXT_NODE) return node.nodeValue.replace(/\u00a0/g, " ");
+    if (node.nodeType !== Node.ELEMENT_NODE) return "";
+    const tag = node.tagName.toLowerCase();
+    const content = Array.from(node.childNodes, inline).join("");
+    if (tag === "br") return "\n";
+    if (tag === "strong" || tag === "b") return `**${content}**`;
+    if (tag === "em" || tag === "i") return `*${content}*`;
+    if (tag === "u") return `<u>${content}</u>`;
+    if (tag === "s" || tag === "del" || tag === "strike") return `~~${content}~~`;
+    if (tag === "code") return `\`${content}\``;
+    if (tag === "a") return node.getAttribute("href") ? `[${content}](${node.getAttribute("href")})` : content;
+    if (tag === "img") return node.getAttribute("src") ? `![${node.getAttribute("alt") || ""}](${node.getAttribute("src")})` : "";
+    return content;
+  };
+  const blocks = (node) => {
+    const output = [];
+    Array.from(node.childNodes).forEach((child) => {
+      if (child.nodeType === Node.TEXT_NODE) {
+        const text = child.nodeValue.replace(/\u00a0/g, " ").trim();
+        if (text) output.push(text);
+        return;
+      }
+      if (child.nodeType !== Node.ELEMENT_NODE) return;
+      const tag = child.tagName.toLowerCase();
+      if (/^h[1-6]$/.test(tag)) output.push(`${"#".repeat(Number(tag[1]))} ${inline(child).trim()}`);
+      else if (tag === "ul" || tag === "ol") {
+        let number = 0;
+        Array.from(child.children).filter((item) => item.tagName.toLowerCase() === "li").forEach((item) => {
+          number += 1;
+          output.push(`${tag === "ol" ? `${number}.` : "-"} ${inline(item).trim()}`);
+        });
+      } else if (tag === "blockquote") {
+        output.push(blocks(child).join("\n").split("\n").map((line) => `> ${line}`).join("\n"));
+      } else if (tag === "pre") {
+        output.push(`\`\`\`\n${child.textContent.replace(/\n$/, "")}\n\`\`\``);
+      } else if (tag === "p" || tag === "div") output.push(inline(child).trim());
+      else output.push(blocks(child));
+    });
+    return output.flat().filter(Boolean);
+  };
+  return blocks(parsed.body).join("\n\n").replace(/\n{3,}/g, "\n\n").trim();
+};
+
+const markdownToPlainText = (markdown) => markdown
+  .replace(/```[^\n]*\n([\s\S]*?)```/g, "$1")
+  .replace(/!?\[([^\]]*)\]\([^)]+\)/g, "$1")
+  .replace(/(^|\s)(#{1,6}|>|[-*+] |\d+\. )\s?/gm, "$1")
+  .replace(/(`{1,3}|\*\*|__|~~|\*|_)/g, "")
+  .replace(/^\s*\|?[-:| ]+\|?\s*$/gm, "")
+  .replace(/\|/g, "  ")
+  .trim();
+
+const getExportMarkdown = (source, mode) => {
+  const content = source.trim();
+  if (mode === "word" || /^\s*<(?:p|div|h[1-6]|ul|ol|blockquote|pre)\b/i.test(content)) {
+    return htmlToMarkdown(content);
+  }
+  return source;
+};
+
 const initializePage = () => {
   window.requestEditorExit = window.requestEditorExit || ((continueExit) => continueExit());
   const profileMenu = document.querySelector("[data-profile-menu]");
@@ -538,11 +604,16 @@ const initializePage = () => {
     // Older Word-mode saves can contain HTML while being opened in the
     // Markdown editor. Convert simple rich-text blocks to readable text so
     // users don't see literal tags such as <p>...</p> in the editor.
-    if (
-      mdWriting.dataset.editorMode === "markdown" &&
-      /<\/?(?:p|div|br|strong|em|b|i|u|h[1-6]|ul|ol|li|blockquote)\b/i.test(mdWriting.value)
-    ) {
-      const parsedHtml = new DOMParser().parseFromString(mdWriting.value, "text/html");
+    if (mdWriting.dataset.editorMode === "markdown") {
+      const markupPattern = /<\/?(?:p|div|br|strong|em|b|i|u|h[1-6]|ul|ol|li|blockquote)\b/i;
+      let htmlSource = mdWriting.value;
+      if (!markupPattern.test(htmlSource) && /&lt;\/?(?:p|div|br|strong|em|b|i|u|h[1-6]|ul|ol|li|blockquote)\b/i.test(htmlSource)) {
+        htmlSource = new DOMParser().parseFromString(htmlSource, "text/html").body.textContent;
+      }
+      if (!markupPattern.test(htmlSource)) htmlSource = "";
+
+      if (htmlSource) {
+      const parsedHtml = new DOMParser().parseFromString(htmlSource, "text/html");
       const blockTags = "p,div,h1,h2,h3,h4,h5,h6,li,blockquote";
       parsedHtml.body.querySelectorAll(blockTags).forEach((block) => {
         block.appendChild(document.createTextNode("\n"));
@@ -558,6 +629,7 @@ const initializePage = () => {
       if (plainText && plainText !== mdWriting.value.trim()) {
         mdWriting.value = plainText;
         mdWriting.dataset.dirty = "true";
+      }
       }
     }
 
@@ -753,6 +825,10 @@ const initializePage = () => {
     if (titleInput && downloadFormat && downloadButton) {
       downloadButton.addEventListener("click", () => {
         const format = downloadFormat.value;
+        const exportMarkdown = getExportMarkdown(
+          mdWriting.value,
+          mdWriting.dataset.editorMode || document.body.dataset.editorMode,
+        );
         const extension = format === "docx" ? "docx" : format;
         const title = (titleInput.value.trim() || "untitled")
           .replace(/[\\/:*?"<>|]/g, "-")
@@ -762,13 +838,13 @@ const initializePage = () => {
 
         if (format === "docx") {
           downloadFile(
-            createDocxBlob(mdWriting.value),
+            createDocxBlob(exportMarkdown),
             filename,
             "application/vnd.openxmlformats-officedocument.wordprocessingml.document",
           );
         } else {
           downloadFile(
-            mdWriting.value,
+            format === "txt" ? markdownToPlainText(exportMarkdown) : exportMarkdown,
             filename,
             format === "txt"
               ? "text/plain;charset=utf-8"
