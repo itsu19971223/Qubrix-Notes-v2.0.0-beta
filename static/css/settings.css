@@ -34,7 +34,6 @@ body.dark-theme {
 
 html.app-viewport {
   background: #111b2d;
-  overscroll-behavior-y: none;
   min-height: 100vh;
   min-height: 100svh;
 }
