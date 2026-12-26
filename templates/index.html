@@ -1,8 +1,8 @@
 <!doctype html>
-<html lang="en">
+<html lang="en" class="app-viewport">
   <head>
     <meta charset="utf-8" />
-    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
     <link
       rel="icon"
       type="image/png"
@@ -11,7 +11,7 @@
     <title>Editor - Qubrix Notes</title>
     <link
       rel="stylesheet"
-      href="{{ url_for('static', filename='css/style.css') }}?v=13"
+      href="{{ url_for('static', filename='css/style.css') }}?v=14"
     />
     <link rel="stylesheet" href="{{ url_for('static', filename='css/workspace-tools.css') }}?v=1" />
     {% if editor_mode == 'word' %}<link href="https://cdn.jsdelivr.net/npm/quill@2.0.3/dist/quill.snow.css" rel="stylesheet" />{% endif %}

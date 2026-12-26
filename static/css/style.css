@@ -31,10 +31,19 @@ body {
   margin: 0;
 }
 
+html.app-viewport {
+  background: #111b2d;
+  overscroll-behavior-y: none;
+}
+
 body {
   min-height: 100vh;
   background: var(--canvas);
   -webkit-font-smoothing: antialiased;
+}
+
+html.app-viewport body {
+  padding-bottom: env(safe-area-inset-bottom, 0px);
 }
 
 button,

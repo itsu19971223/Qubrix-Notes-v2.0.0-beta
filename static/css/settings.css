@@ -32,6 +32,11 @@ body.dark-theme {
   padding: 0;
 }
 
+html.app-viewport {
+  background: #111b2d;
+  overscroll-behavior-y: none;
+}
+
 body#main-body-settings.dark-theme {
   font-family:
     -apple-system, BlinkMacSystemFont, "Inter", "Segoe UI", Roboto, sans-serif;
@@ -341,6 +346,7 @@ body#main-body-settings {
   --danger-border: rgba(220, 38, 38, 0.26);
   background: #111b2d;
   color: #f7f7f2;
+  padding-bottom: env(safe-area-inset-bottom, 0px);
 }
 
 .settings-header {
