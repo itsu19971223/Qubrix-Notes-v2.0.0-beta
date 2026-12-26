@@ -3,7 +3,7 @@ document.addEventListener("DOMContentLoaded", () => {
   const sidebar = document.getElementById("app-sidebar");
   const sidebarToggle = document.querySelector(".sidebar-toggle");
   const sidebarBackdrop = document.querySelector(".sidebar-backdrop");
-  const mobileSidebar = window.matchMedia("(max-width: 700px)");
+  const mobileSidebar = window.matchMedia("(max-width: 1440px)");
 
   const setSidebarOpen = (isOpen) => {
     if (!appShell || !sidebar || !sidebarToggle) return;

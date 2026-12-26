@@ -639,7 +639,7 @@
   color: #7f8da0;
 }
 
-@media (max-width: 700px) {
+@media (max-width: 1440px) {
   .app-shell {
     position: relative;
   }
