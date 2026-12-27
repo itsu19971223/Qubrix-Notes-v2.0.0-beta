@@ -2102,16 +2102,16 @@ textarea {
 }
 
 .editor-home-link {
-  min-height: 54px;
-  min-width: 214px;
+  min-height: 44px;
+  min-width: 172px;
   justify-content: center;
-  gap: 14px;
-  padding: 0 24px;
+  gap: 10px;
+  padding: 0 18px;
   border: 2px solid #c9c9c9;
   border-radius: 999px;
   background: #f4f4f4;
   color: #3f3f3f;
-  font-size: 1.25rem;
+  font-size: 1.05rem;
   font-weight: 750;
   transition: background-color 150ms ease, transform 150ms ease;
 }
@@ -2127,8 +2127,8 @@ textarea {
 }
 
 .dashboard-button-icon {
-  width: 28px;
-  height: 28px;
+  width: 22px;
+  height: 22px;
   flex: 0 0 auto;
   fill: currentColor;
 }
