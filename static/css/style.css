@@ -2101,6 +2101,38 @@ textarea {
   font-weight: 700;
 }
 
+.editor-home-link {
+  min-height: 54px;
+  min-width: 214px;
+  justify-content: center;
+  gap: 14px;
+  padding: 0 24px;
+  border: 2px solid #c9c9c9;
+  border-radius: 999px;
+  background: #f4f4f4;
+  color: #3f3f3f;
+  font-size: 1.25rem;
+  font-weight: 750;
+  transition: background-color 150ms ease, transform 150ms ease;
+}
+
+.editor-home-link:hover {
+  background: #fff;
+  transform: translateY(-1px);
+}
+
+.editor-home-link:focus-visible {
+  outline: 3px solid #91a5c2;
+  outline-offset: 3px;
+}
+
+.dashboard-button-icon {
+  width: 28px;
+  height: 28px;
+  flex: 0 0 auto;
+  fill: currentColor;
+}
+
 .sign-out-button {
   min-height: 40px;
   padding: 0 12px;

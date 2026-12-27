@@ -12,7 +12,7 @@
     <title>Editor - Qubrix Notes</title>
     <link
       rel="stylesheet"
-      href="{{ url_for('static', filename='css/style.css') }}?v=17"
+      href="{{ url_for('static', filename='css/style.css') }}?v=18"
     />
     <link rel="stylesheet" href="{{ url_for('static', filename='css/workspace-tools.css') }}?v=1" />
     {% if editor_mode == 'word' %}<link href="https://cdn.jsdelivr.net/npm/quill@2.0.3/dist/quill.snow.css" rel="stylesheet" />{% endif %}
@@ -27,7 +27,12 @@
           />
         </h1>
         <a class="editor-home-link" href="{{ url_for('dashboard') }}">
-          <span aria-hidden="true">&larr;</span>
+          <svg class="dashboard-button-icon" aria-hidden="true" viewBox="0 0 32 32" focusable="false">
+            <rect x="2" y="2" width="12" height="12" rx="3" />
+            <rect x="18" y="2" width="12" height="12" rx="3" />
+            <rect x="2" y="18" width="12" height="12" rx="3" />
+            <rect x="18" y="18" width="12" height="12" rx="3" />
+          </svg>
           <span>Dashboard</span>
         </a>
       </div>
