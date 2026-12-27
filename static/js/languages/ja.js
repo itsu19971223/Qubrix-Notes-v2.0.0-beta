@@ -24,5 +24,25 @@ window.QUBRIX_LOCALES.ja = {
       "Go home": "ホームへ", "Try the Markdown editor": "Markdownエディターを試す", "Type on the left and see the preview update on the right. You can delete this text and try on your own!": "左に入力すると、右にプレビューが表示されます。自由に書き換えて試してみてください。", "Markdown here...": "ここにMarkdownを入力...",
       "Account": "アカウント", "Appearance": "外観", "Colour Theme": "カラーテーマ", "Choose the appearance used across the app.": "アプリ全体で使うテーマを選んでください。", "System Default": "システム設定", "Light": "ライト", "Dark": "ダーク", "Editor Font": "エディターのフォント", "Pick a type style for comfortable writing.": "書きやすいフォントを選んでください。", "Font Size (px)": "フォントサイズ（px）", "Adjust editor text between 12 and 28 pixels.": "エディターの文字サイズを12〜28pxの範囲で変更できます。", "Editor & Markdown": "エディターとMarkdown", "Spellcheck": "スペルチェック", "Underline possible spelling errors in the editor.": "スペルミスの可能性がある語句に下線を表示します。", "Sync Scroll": "スクロール同期", "Keep the editor and preview moving together.": "エディターとプレビューを一緒にスクロールします。", "Data & Storage": "データとストレージ", "Export All Notes": "ノートをすべてエクスポート", "Download a backup of your saved notes.": "保存したノートのバックアップをダウンロードします。", "Export Backup": "バックアップをエクスポート", "Reset Settings": "設定をリセット", "Restore the default appearance and editor preferences.": "テーマとエディターの設定を初期状態に戻します。", "Reset Default": "初期設定に戻す", "Settings saved": "設定を保存しました"
     };
+Object.assign(window.QUBRIX_LOCALES.ja, {
+  "Japan": "日本",
+  "India": "インド",
+  "Japanese": "日本語",
+  "English": "英語",
+  "Arabic": "アラビア語",
+  "Marathi": "マラーティー語",
+  "Hindi": "ヒンディー語",
+  "Urdu": "ウルドゥー語",
+  "Tamil": "タミル語",
+  "Founder/developer for JavaScript and SQL at Qubrix Notes": "Qubrix Notesの創設者。JavaScriptとSQLを担当",
+  "Developer for Python at Qubrix Notes": "Qubrix NotesのPython開発者",
+  "Developer for HTML and CSS at Qubrix Notes": "Qubrix NotesのHTML・CSS開発者",
+  "Technical & Design Adviser/QA Tester": "技術・デザインアドバイザー／QAテスター",
+  "Japanese passport holder": "日本のパスポートを所持",
+  "Languages": "言語",
+  "Mother tongue": "母語",
+  "Full professional proficiency": "専門的な業務で十分に使えるレベル",
+  "Learning": "学習中"
+});
 window.QUBRIX_DEMO_STARTERS = window.QUBRIX_DEMO_STARTERS || {};
 window.QUBRIX_DEMO_STARTERS.ja = "# Markdownエディターを試そう\n\n左に入力すると、右にプレビューが表示されます。自由に書き換えて試してみてください。\n\n**太字**、*斜体*、`インラインコード`";
