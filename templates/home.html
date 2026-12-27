@@ -44,10 +44,10 @@
             <a class="hero-secondary" href="{{ url_for('demo') }}">Try the demo</a>
           </nav>
           <div class="format-strip" aria-label="Available formats">
-            <button type="button" class="active"><span aria-hidden="true">✦</span> Markdown</button>
-            <button type="button"><span aria-hidden="true">▣</span> Document</button>
-            <button type="button"><span aria-hidden="true">✓</span> Todo</button>
-            <button type="button"><span aria-hidden="true">≡</span> List</button>
+            <button type="button" class="active" data-format="markdown" aria-pressed="true">Markdown</button>
+            <button type="button" data-format="doc" data-image-phone="{{ url_for('static', filename='images/doc-phone.png') }}" data-image-laptop="{{ url_for('static', filename='images/doc-laptop.png') }}" data-image-tablet="{{ url_for('static', filename='images/doc-ipad.png') }}" aria-pressed="false">Document</button>
+            <button type="button" data-format="todo" data-image-phone="{{ url_for('static', filename='images/todo-phone.png') }}" data-image-laptop="{{ url_for('static', filename='images/todo-laptop.png') }}" data-image-tablet="{{ url_for('static', filename='images/todo-ipad.png') }}" aria-pressed="false">Todo</button>
+            <button type="button" data-format="list" data-image-phone="{{ url_for('static', filename='images/checklist-phone.png') }}" data-image-laptop="{{ url_for('static', filename='images/checklist-laptop.png') }}" data-image-tablet="{{ url_for('static', filename='images/checklist-ipad.png') }}" aria-pressed="false">List</button>
           </div>
         </div>
 
@@ -96,7 +96,7 @@
 
     <aside class="scroll-offer" aria-label="Free account offer"><button class="offer-close" type="button" aria-label="Close offer">&times;</button><p>Free workspace</p><strong>Creating an account is free</strong><span>No purchase needed for any feature.</span><a href="{{ url_for('signup') }}">Create account</a></aside>
     <script src="{{ url_for('static', filename='js/main.js') }}"></script>
-    <script src="{{ url_for('static', filename='js/home.js') }}?v=3"></script>
+    <script src="{{ url_for('static', filename='js/home.js') }}?v=4"></script>
       <script src="{{ url_for('static', filename='js/languages/ja.js') }}?v=3"></script>
       <script src="{{ url_for('static', filename='js/languages/ta.js') }}?v=3"></script>
       <script src="{{ url_for('static', filename='js/i18n.js') }}?v=3"></script>

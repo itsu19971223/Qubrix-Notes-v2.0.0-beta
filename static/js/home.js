@@ -97,13 +97,31 @@ offerClose?.addEventListener("click", () => {
   offer.classList.remove("is-visible");
 });
 
-document.querySelectorAll(".format-strip button").forEach((button) => {
-  button.addEventListener("click", () => {
-    document
-      .querySelectorAll(".format-strip button")
-      .forEach((item) => item.classList.remove("active"));
+const formatButtons = Array.from(document.querySelectorAll(".format-strip button"));
+let activeFormat = "markdown";
 
-    button.classList.add("active");
+const setPreviewFormat = (format) => {
+  activeFormat = format;
+  const selected = formatButtons.find((button) => button.dataset.format === format);
+  if (!selected || !devicePreviewImage) return;
+
+  const image = format === "markdown"
+    ? deviceButtons.find((button) => button.dataset.device === devicePreview?.dataset.device)?.dataset.image
+    : selected.dataset[`image${devicePreview?.dataset.device[0].toUpperCase()}${devicePreview?.dataset.device.slice(1)}`];
+  if (image) {
+    devicePreviewImage.src = image;
+    devicePreviewImage.alt = `Qubrix Notes ${format} ${devicePreview.dataset.device} preview`;
+  }
+};
+
+formatButtons.forEach((button) => {
+  button.addEventListener("click", () => {
+    formatButtons.forEach((item) => {
+      const active = item === button;
+      item.classList.toggle("active", active);
+      item.setAttribute("aria-pressed", String(active));
+    });
+    setPreviewFormat(button.dataset.format);
   });
 });
 
@@ -161,8 +179,14 @@ if (devicePreview && deviceSwitcher) {
 
       devicePreview.dataset.device = button.dataset.device;
       if (devicePreviewImage) {
-        devicePreviewImage.src = button.dataset.image;
-        devicePreviewImage.alt = `Qubrix Notes ${button.dataset.device} preview`;
+        const selectedFormat = formatButtons.find((item) => item.dataset.format === activeFormat);
+        const image = activeFormat === "markdown"
+          ? button.dataset.image
+          : selectedFormat?.dataset[`image${button.dataset.device[0].toUpperCase()}${button.dataset.device.slice(1)}`];
+        if (image) {
+          devicePreviewImage.src = image;
+          devicePreviewImage.alt = `Qubrix Notes ${activeFormat} ${button.dataset.device} preview`;
+        }
       }
       devicePreview.classList.remove("device-morph");
 
