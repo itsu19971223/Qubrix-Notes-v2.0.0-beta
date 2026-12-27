@@ -69,7 +69,6 @@ html.home-scroll-page { scroll-behavior: smooth; scroll-snap-type: y proximity; 
 .team-nationality { position:absolute; top:24px; right:24px; display:inline-flex; align-items:center; gap:7px; padding:7px 10px; border:1px solid rgba(255,255,255,.1); border-radius:999px; background:rgba(255,255,255,.06); color:#e7edf6; font-size:.78rem; font-weight:650; }
 .team-card h3 { margin:58px 0 8px; font-size:1.25rem; overflow-wrap:anywhere; }
 .team-description { margin:0; color:#aeb8c8; font-size:.92rem; line-height:1.55; }
-.team-passport { margin:8px 0 0; color:#aeb8c8; font-size:.78rem; }
 .team-languages-heading { margin:18px 0 8px; color:#91a5c2; font-size:.72rem; letter-spacing:.1em; text-transform:uppercase; }
 .team-details { display:grid; gap:8px; margin:0 0 20px; padding:0; list-style:none; color:#e0e6ef; font-size:.8rem; line-height:1.4; }
 .team-details li { display:flex; flex-wrap:wrap; align-items:baseline; gap:2px 8px; }
