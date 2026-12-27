@@ -34,3 +34,5 @@
 #quill-editor .ql-editor { min-height: 520px; padding: 30px 0; }
 #quill-editor .ql-editor.ql-blank::before { left: 0; color: #a0a9b6; font-style: normal; }
 @media (max-width: 600px) { .editor-page[data-editor-mode="todo"] .editor-workspace,.editor-page[data-editor-mode="list"] .editor-workspace,.editor-page[data-editor-mode="word"] .editor-workspace { width: min(100% - 24px,980px); margin: 20px auto; } .task-workspace { padding: 25px 20px; } .document-workspace { padding: 22px 20px; } #quill-editor,#quill-editor .ql-editor { min-height: 60vh; } }
+
+.editor-page .app-content{display:flex;flex-direction:column;min-width:0;min-height:0;}
