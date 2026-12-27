@@ -36,3 +36,5 @@
 @media (max-width: 600px) { .editor-page[data-editor-mode="todo"] .editor-workspace,.editor-page[data-editor-mode="list"] .editor-workspace,.editor-page[data-editor-mode="word"] .editor-workspace { width: min(100% - 24px,980px); margin: 20px auto; } .task-workspace { padding: 25px 20px; } .document-workspace { padding: 22px 20px; } #quill-editor,#quill-editor .ql-editor { min-height: 60vh; } }
 
 .editor-page .app-content{display:flex;flex-direction:column;min-width:0;min-height:0;}
+
+.editor-page .app-content > :first-child{padding-left:calc(104px + env(safe-area-inset-left,0px));}
