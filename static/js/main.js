@@ -713,6 +713,7 @@ const initializePage = () => {
 
     mdWriting.addEventListener("input", () => {
       mdWriting.dataset.dirty = "true";
+      const st=document.getElementById("save-status"); if(st) st.textContent="Unsaved";
       updatePreview();
     });
     updatePreview();
@@ -732,6 +733,7 @@ const initializePage = () => {
     if (titleInput) {
       titleInput.addEventListener("input", () => {
         mdWriting.dataset.dirty = "true";
+        if(saveStatus) saveStatus.textContent="Unsaved";
       });
     }
 
@@ -771,7 +773,7 @@ const initializePage = () => {
           const titleChanged = (titleInput.value.trim() || "Untitled") !== savedTitle;
           if (!titleChanged) titleInput.value = result.title;
           mdWriting.dataset.dirty = contentChanged || titleChanged ? "true" : "false";
-          saveStatus.textContent = "Saved";
+          saveStatus.textContent = mdWriting.dataset.dirty==="true" ? "Unsaved" : "Saved";
           return mdWriting.dataset.dirty !== "true";
         } catch (error) {
           console.error("Could not save document:", error);
