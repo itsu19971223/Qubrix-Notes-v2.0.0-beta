@@ -15,7 +15,7 @@
     <meta property="og:type" content="website" />
     <meta property="og:url" content="https://markdown-editor-f0b1.onrender.com/" />
     <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}?v=2" />
-    <link rel="stylesheet" href="{{ url_for('static', filename='css/home.css') }}?v=9" />
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/home.css') }}?v=10" />
   </head>
   <body class="home-page">
     <header class="home-header">
@@ -27,7 +27,7 @@
         <a href="#description">Features</a>
         <a href="#team">Team</a>
         <a href="{{ url_for('demo') }}">Demo</a>
-        <a href="{{ url_for('login') }}">Log in</a>
+        <a class="home-login" href="{{ url_for('login') }}">Log in</a>
         <a class="home-signup" href="{{ url_for('signup') }}">Sign up</a>
         <button type="button" id="home-language-toggle" class="home-language-toggle" aria-label="Change language" title="Change language">EN</button>
       </nav>
