@@ -16,27 +16,45 @@ const sanitizeUrl = (url) => {
 
 const renderInlineMarkdown = (text) => {
   let html = escHtml(text);
-  html = html.replace(/`([^`]+)`/g, "<code>\$1</code>");
-  html = html.replace(/!\[([^\]]*)\]\(([^)]+)\)/g, (match, alt, src) => {
-    return `<img src="${sanitizeUrl(src)}" alt="${alt}" />`;
-  });
+  // Protect code spans, images and links from emphasis processing, so
+  // underscores inside URLs / snake_case are never turned into <em>.
+  const stash = [];
+  const protect = (value) => {
+    stash.push(value);
+    return `\uE000${stash.length - 1}\uE001`;
+  };
+  html = html.replace(/`([^`]+)`/g, (match, code) => protect(`<code>${code}</code>`));
+  html = html.replace(/!\[([^\]]*)\]\(([^)]+)\)/g, (match, alt, src) =>
+    protect(`<img src="${sanitizeUrl(src)}" alt="${alt}" />`),
+  );
   html = html.replace(
     /\[([^\]]+)\]\((https?:\/\/[^\s)]+)\)/g,
-    (match, label, href) => {
-      return `<a href="${sanitizeUrl(href)}" target="_blank" rel="noopener noreferrer">${label}</a>`;
-    },
+    (match, label, href) =>
+      protect(
+        `<a href="${sanitizeUrl(href)}" target="_blank" rel="noopener noreferrer">${label}</a>`,
+      ),
   );
   html = html.replace(
     /(^|[\s(])(https?:\/\/[^\s<)]+)/g,
-    (match, space, url) => {
-      if (/href=|src=/i.test(space)) return match;
-      return `${space}<a href="${sanitizeUrl(url)}" target="_blank" rel="noopener noreferrer">${url}</a>`;
-    },
+    (match, space, url) =>
+      `${space}${protect(
+        `<a href="${sanitizeUrl(url)}" target="_blank" rel="noopener noreferrer">${url}</a>`,
+      )}`,
   );
-  html = html.replace(/(\*\*|__)(.+?)\1/g, "<strong>\$2</strong>");
-  html = html.replace(/(\*|_)(.+?)\1/g, "<em>\$2</em>");
-  html = html.replace(/~~(.+?)~~/g, "<del>\$1</del>");
-  return html;
+  html = html.replace(/\*\*(.+?)\*\*/g, "<strong>$1</strong>");
+  // Underscore emphasis only at word boundaries (CommonMark rule):
+  // _italic_ and __bold__ work, snake_case_name and a_b_c stay literal.
+  html = html.replace(
+    /(?<![A-Za-z0-9_])__(?=\S)(.+?)(?<=\S)__(?![A-Za-z0-9_])/g,
+    "<strong>$1</strong>",
+  );
+  html = html.replace(/\*(.+?)\*/g, "<em>$1</em>");
+  html = html.replace(
+    /(?<![A-Za-z0-9_])_(?=\S)(.+?)(?<=\S)_(?![A-Za-z0-9_])/g,
+    "<em>$1</em>",
+  );
+  html = html.replace(/~~(.+?)~~/g, "<del>$1</del>");
+  return html.replace(/\uE000(\d+)\uE001/g, (match, i) => stash[Number(i)]);
 };
 
 const splitTableRow = (row) => {
@@ -439,7 +457,9 @@ const markdownToPlainText = (markdown) => markdown
   .replace(/```[^\n]*\n([\s\S]*?)```/g, "$1")
   .replace(/!?\[([^\]]*)\]\([^)]+\)/g, "$1")
   .replace(/(^|\s)(#{1,6}|>|[-*+] |\d+\. )\s?/gm, "$1")
-  .replace(/(`{1,3}|\*\*|__|~~|\*|_)/g, "")
+  .replace(/(?<![A-Za-z0-9_])__(?=\S)(.+?)(?<=\S)__(?![A-Za-z0-9_])/g, "$1")
+  .replace(/(?<![A-Za-z0-9_])_(?=\S)(.+?)(?<=\S)_(?![A-Za-z0-9_])/g, "$1")
+  .replace(/(`{1,3}|\*\*|~~|\*)/g, "")
   .replace(/^\s*\|?[-:| ]+\|?\s*$/gm, "")
   .replace(/\|/g, "  ")
   .trim();
