@@ -14,5 +14,25 @@ window.QUBRIX_LOCALES.ta = {
       "Go home": "முகப்புக்குச் செல்", "Try the Markdown editor": "Markdown திருத்தியை முயலுங்கள்", "Type on the left and see the preview update on the right. You can delete this text and try on your own!": "இடப்புறத்தில் தட்டச்சு செய்தால் வலப்புற முன்னோட்டம் மாறும். இந்த உரையை நீக்கி நீங்களே முயலுங்கள்!", "Markdown here...": "Markdown இங்கே...",
       "Account": "கணக்கு", "Appearance": "தோற்றம்", "Colour Theme": "நிறத் தீம்", "Choose the appearance used across the app.": "பயன்பாடு முழுவதற்குமான தோற்றத்தைத் தேர்ந்தெடுக்கவும்.", "System Default": "கணினி இயல்புநிலை", "Light": "ஒளி", "Dark": "இருள்", "Editor Font": "திருத்தி எழுத்துரு", "Pick a type style for comfortable writing.": "வசதியாக எழுத எழுத்துருவைத் தேர்ந்தெடுக்கவும்.", "Font Size (px)": "எழுத்தளவு (px)", "Adjust editor text between 12 and 28 pixels.": "திருத்தி உரையை 12 முதல் 28 பிக்சல்கள் வரை மாற்றவும்.", "Editor & Markdown": "திருத்தி மற்றும் Markdown", "Spellcheck": "எழுத்துப்பிழை சரிபார்", "Underline possible spelling errors in the editor.": "எழுத்துப்பிழைகள் இருக்கக்கூடிய சொற்களுக்கு அடிக்கோடு இடவும்.", "Sync Scroll": "உருளலை ஒத்திசை", "Keep the editor and preview moving together.": "திருத்தியும் முன்னோட்டமும் ஒன்றாக நகரட்டும்.", "Data & Storage": "தரவு மற்றும் சேமிப்பு", "Export All Notes": "எல்லா குறிப்புகளையும் ஏற்றுமதி செய்", "Download a backup of your saved notes.": "சேமித்த குறிப்புகளின் காப்புப்பிரதியைப் பதிவிறக்குங்கள்.", "Export Backup": "காப்புப்பிரதியை ஏற்றுமதி செய்", "Reset Settings": "அமைப்புகளை மீட்டமை", "Restore the default appearance and editor preferences.": "இயல்புநிலை தோற்றம் மற்றும் திருத்தி விருப்பங்களை மீட்டமைக்கவும்.", "Reset Default": "இயல்புநிலைக்கு மீட்டமை", "Settings saved": "அமைப்புகள் சேமிக்கப்பட்டன"
     };
+Object.assign(window.QUBRIX_LOCALES.ta, {
+  "Japan": "ஜப்பான்",
+  "India": "இந்தியா",
+  "Japanese": "ஜப்பானியம்",
+  "English": "ஆங்கிலம்",
+  "Arabic": "அரபியம்",
+  "Marathi": "மராத்தி",
+  "Hindi": "இந்தி",
+  "Urdu": "உருது",
+  "Tamil": "தமிழ்",
+  "Founder/developer for JavaScript and SQL at Qubrix Notes": "Qubrix Notes நிறுவனர்; JavaScript மற்றும் SQL உருவாக்குநர்",
+  "Developer for Python at Qubrix Notes": "Qubrix Notes Python உருவாக்குநர்",
+  "Developer for HTML and CSS at Qubrix Notes": "Qubrix Notes HTML மற்றும் CSS உருவாக்குநர்",
+  "Technical & Design Adviser/QA Tester": "தொழில்நுட்ப மற்றும் வடிவமைப்பு ஆலோசகர் / QA சோதனையாளர்",
+  "Japanese passport holder": "ஜப்பானிய கடவுச்சீட்டு வைத்திருப்பவர்",
+  "Languages": "மொழிகள்",
+  "Mother tongue": "தாய்மொழி",
+  "Full professional proficiency": "தொழில்முறைப் பயன்பாட்டில் முழுத் திறன்",
+  "Learning": "கற்றுக்கொண்டு வருகிறார்"
+});
 window.QUBRIX_DEMO_STARTERS = window.QUBRIX_DEMO_STARTERS || {};
 window.QUBRIX_DEMO_STARTERS.ta = "# Markdown திருத்தியை முயற்சிக்கவும்\n\nஇடப்புறத்தில் தட்டச்சு செய்தால் வலப்புற முன்னோட்டம் புதுப்பிக்கப்படும். இந்த உரையை நீக்கி நீங்களே முயற்சி செய்யலாம்.\n\n**தடிமன்**, *சாய்வு*, மற்றும் `இன்லைன் குறியீடு`";
