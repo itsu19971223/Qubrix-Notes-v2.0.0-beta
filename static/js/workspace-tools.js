@@ -23,7 +23,7 @@ document.addEventListener("DOMContentLoaded", () => {
     const progress = tasksRoot.querySelector(".checklist-progress");
     const render = (syncSource = true) => {
       list.replaceChildren();
-      tasks.forEach((task, index) => {
+      const orderedTasks = tasks.map((task, index) => ({ task, index }))\n        .sort((a, b) => Number(a.task.done) - Number(b.task.done));\n      orderedTasks.forEach(({ task, index }) => {
         const item = document.createElement("li");
         const label = document.createElement("label");
         const checkbox = document.createElement("input");
@@ -39,7 +39,7 @@ document.addEventListener("DOMContentLoaded", () => {
         remove.className = "task-remove";
         remove.hidden = !canEdit;
         remove.setAttribute("aria-label", `Remove ${task.text}`);
-        remove.textContent = "×";
+        remove.textContent = "ÁE;
         remove.addEventListener("click", () => { tasks.splice(index, 1); render(); });
         item.append(label, remove); list.append(item);
       });
