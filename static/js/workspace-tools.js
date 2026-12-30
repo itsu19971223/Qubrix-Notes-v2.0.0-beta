@@ -4,17 +4,17 @@ document.addEventListener("DOMContentLoaded", () => {
   const canEdit = !source || source.dataset.canEdit !== "false";
   const tasksRoot = document.querySelector(".task-workspace");
 
-  if (tasksRoot && source) {
+  if (tasksRoot) {
     let tasks = [];
     try {
-      const saved = JSON.parse(source.value || "[]");
+      const saved = JSON.parse(source?.value || "[]");
       if (Array.isArray(saved)) {
         tasks = saved
           .filter((task) => task && typeof task.text === "string")
           .map((task) => ({ text: task.text, done: Boolean(task.done) }));
       }
     } catch {
-      tasks = source.value.split("\n").filter(Boolean).map((text) => ({ text, done: false }));
+      tasks = (source?.value || "").split("\n").filter(Boolean).map((text) => ({ text, done: false }));
     }
     const list = tasksRoot.querySelector(".task-items");
     const empty = tasksRoot.querySelector(".task-empty");
@@ -23,7 +23,7 @@ document.addEventListener("DOMContentLoaded", () => {
     const progress = tasksRoot.querySelector(".checklist-progress");
     const render = (syncSource = true) => {
       list.replaceChildren();
-      const orderedTasks = tasks.map((task, index) => ({ task, index }))\n        .sort((a, b) => Number(a.task.done) - Number(b.task.done));\n      orderedTasks.forEach(({ task, index }) => {
+      tasks.map((task, index) => ({ task, index }))\n        .sort((a, b) => Number(a.task.done) - Number(b.task.done))\n        .forEach(({ task, index }) => {
         const item = document.createElement("li");
         const label = document.createElement("label");
         const checkbox = document.createElement("input");
@@ -50,12 +50,12 @@ document.addEventListener("DOMContentLoaded", () => {
         progress.querySelector(".checklist-progress-label").textContent = `${done} of ${tasks.length} complete`;
         progress.querySelector("i").style.width = `${tasks.length ? (done / tasks.length) * 100 : 0}%`;
       }
-      if (syncSource) {
+      if (syncSource && source) {
         source.value = JSON.stringify(tasks);
         source.dispatchEvent(new Event("input", { bubbles: true }));
       }
     };
-    document.addEventListener("qubrix:remote-document", () => {
+    document.addEventListener("qubrix:remote-document", () => {\n      if (!source) return;
       try {
         const remoteTasks = JSON.parse(source.value || "[]");
         if (Array.isArray(remoteTasks)) {
