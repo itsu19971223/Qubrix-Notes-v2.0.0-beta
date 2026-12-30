@@ -132,10 +132,10 @@
       <span>&copy; 2026 itsu19971223, uSER12157, 123Gamer911</span>
     </footer>
     <script
-      {% if editor_mode == 'word' %}src="https://cdn.jsdelivr.net/npm/quill@2.0.3/dist/quill.js"{% else %}src="{{ url_for('static', filename='js/workspace-tools.js') }}?v=3"{% endif %}
+      {% if editor_mode == 'word' %}src="https://cdn.jsdelivr.net/npm/quill@2.0.3/dist/quill.js"{% else %}src="{{ url_for('static', filename='js/workspace-tools.js') }}?v=4"{% endif %}
       defer
     ></script>
-    {% if editor_mode == 'word' %}<script src="{{ url_for('static', filename='js/workspace-tools.js') }}?v=3" defer></script>{% endif %}
+    {% if editor_mode == 'word' %}<script src="{{ url_for('static', filename='js/workspace-tools.js') }}?v=4" defer></script>{% endif %}
     <script
       src="{{ url_for('static', filename='js/main.js') }}?v=20"
       defer

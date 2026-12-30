@@ -23,7 +23,9 @@ document.addEventListener("DOMContentLoaded", () => {
     const progress = tasksRoot.querySelector(".checklist-progress");
     const render = (syncSource = true) => {
       list.replaceChildren();
-      tasks.map((task, index) => ({ task, index }))\n        .sort((a, b) => Number(a.task.done) - Number(b.task.done))\n        .forEach(({ task, index }) => {
+      tasks.map((task, index) => ({ task, index }))
+        .sort((a, b) => Number(a.task.done) - Number(b.task.done))
+        .forEach(({ task, index }) => {
         const item = document.createElement("li");
         const label = document.createElement("label");
         const checkbox = document.createElement("input");
@@ -55,7 +57,8 @@ document.addEventListener("DOMContentLoaded", () => {
         source.dispatchEvent(new Event("input", { bubbles: true }));
       }
     };
-    document.addEventListener("qubrix:remote-document", () => {\n      if (!source) return;
+    document.addEventListener("qubrix:remote-document", () => {
+      if (!source) return;
       try {
         const remoteTasks = JSON.parse(source.value || "[]");
         if (Array.isArray(remoteTasks)) {
