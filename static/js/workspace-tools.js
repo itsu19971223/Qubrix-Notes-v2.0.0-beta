@@ -41,7 +41,7 @@ document.addEventListener("DOMContentLoaded", () => {
         remove.className = "task-remove";
         remove.hidden = !canEdit;
         remove.setAttribute("aria-label", `Remove ${task.text}`);
-        remove.textContent = "Remove";
+        remove.textContent = "~";
         remove.addEventListener("click", () => { tasks.splice(index, 1); render(); });
         item.append(label, remove); list.append(item);
       });
