@@ -834,6 +834,10 @@ const initializePage = () => {
       });
 
       discardChangesButton?.addEventListener("click", () => {
+        // Treat the current editor values as the accepted discard baseline so
+        // the beforeunload guard does not see them as unsaved during navigation.
+        savedContentSnapshot = mdWriting.value;
+        savedTitleSnapshot = titleInput?.value.trim() || "Untitled";
         mdWriting.dataset.dirty = "false";
         const continueExit = pendingExit;
         pendingExit = null;
