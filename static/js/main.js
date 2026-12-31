@@ -15,15 +15,20 @@ const sanitizeUrl = (url) => {
 };
 
 const renderInlineMarkdown = (text) => {
-  let html = escHtml(text);
-  // Protect code spans, images and links from emphasis processing, so
-  // underscores inside URLs / snake_case are never turned into <em>.
   const stash = [];
   const protect = (value) => {
     stash.push(value);
     return `\uE000${stash.length - 1}\uE001`;
   };
-  html = html.replace(/`([^`]+)`/g, (match, code) => protect(`<code>${code}</code>`));
+  text = text.replace(/`([^`]+)`/g, (match, code) =>
+    protect(`<code>${escHtml(code)}</code>`),
+  );
+  text = text.replace(/<u>([\s\S]*?)<\/u>/gi, (match, content) =>
+    protect(`<u>${renderInlineMarkdown(content)}</u>`),
+  );
+  let html = escHtml(text);
+  // Protect code spans, images and links from emphasis processing, so
+  // underscores inside URLs / snake_case are never turned into <em>.
   html = html.replace(/!\[([^\]]*)\]\(([^)]+)\)/g, (match, alt, src) =>
     protect(`<img src="${sanitizeUrl(src)}" alt="${alt}" />`),
   );
@@ -89,6 +94,48 @@ const convMd = (text) => {
   let listType = null;
   let paragraphBuffer = [];
   let inCodeBlock = false;
+  const listMarker = (line) => line.match(/^(\s*)([-*+]|\d+\.)\s+(.*)$/);
+
+  const renderListBlock = (start) => {
+    const first = listMarker(lines[start]);
+    const baseIndent = first[1].length;
+    const root = { indent: baseIndent, ordered: /^\d/.test(first[2]), items: [] };
+    const stack = [root];
+    let index = start;
+    while (index < lines.length) {
+      const match = listMarker(lines[index]);
+      if (!match) break;
+      const indent = match[1].length;
+      if (indent < baseIndent) break;
+      while (stack.length > 1 && indent < stack[stack.length - 1].indent) stack.pop();
+      let level = stack[stack.length - 1];
+      if (indent > level.indent) {
+        const parentItem = level.items[level.items.length - 1];
+        if (!parentItem) break;
+        const child = { indent, ordered: /^\d/.test(match[2]), items: [] };
+        parentItem.children ||= [];
+        parentItem.children.push(child);
+        stack.push(child);
+        level = child;
+      } else if (/^\d/.test(match[2]) !== level.ordered && level.items.length) {
+        stack.pop();
+        break;
+      }
+      const task = match[3].match(/^\[([ xX])\]\s+(.*)$/);
+      level.items.push({ text: task ? task[2] : match[3], task: Boolean(task), checked: task ? task[1].toLowerCase() === "x" : false });
+      index++;
+    }
+    const renderNode = (node) => {
+      const tag = node.ordered ? "ol" : "ul";
+      const items = node.items.map((item) => {
+        const checkbox = item.task ? `<input type="checkbox" disabled${item.checked ? " checked" : ""}> ` : "";
+        const children = (item.children || []).map(renderNode).join("");
+        return `<li${item.task ? ' class="task-list-item"' : ""}>${checkbox}${renderInlineMarkdown(item.text)}${children}</li>`;
+      }).join("");
+      return `<${tag}>${items}</${tag}>`;
+    };
+    return { html: renderNode(root), nextIndex: index };
+  };
 
   const flushParagraph = () => {
     if (paragraphBuffer.length) {
@@ -142,6 +189,13 @@ const convMd = (text) => {
       continue;
     }
 
+    if (/^(?:-{3,}|\*{3,}|_{3,})$/.test(trimmed)) {
+      flushParagraph();
+      flushList();
+      htmlLines.push("<hr>");
+      continue;
+    }
+
     if (line.startsWith(">")) {
       flushParagraph();
       flushList();
@@ -168,25 +222,12 @@ const convMd = (text) => {
       continue;
     }
 
-    const orderedListMatch = line.match(/^\d+\.\s+(.*)$/);
-    if (orderedListMatch) {
+    if (listMarker(line)) {
       flushParagraph();
-      if (listType !== "ordered") {
-        flushList();
-        listType = "ordered";
-      }
-      listItems.push(orderedListMatch[1]);
-      continue;
-    }
-
-    const unorderedListMatch = line.match(/^[-*+]\s+(.*)$/);
-    if (unorderedListMatch) {
-      flushParagraph();
-      if (listType !== "unordered") {
-        flushList();
-        listType = "unordered";
-      }
-      listItems.push(unorderedListMatch[1]);
+      flushList();
+      const list = renderListBlock(i);
+      htmlLines.push(list.html);
+      i = list.nextIndex - 1;
       continue;
     }
 
