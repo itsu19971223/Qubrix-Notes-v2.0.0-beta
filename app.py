@@ -2,7 +2,7 @@ import importlib
 import os
 import smtplib
 import traceback
-from datetime import datetime, timezone
+from datetime import datetime, timedelta, timezone
 from email.message import EmailMessage
 
 try:
@@ -54,6 +54,7 @@ def get_secret_key():
     return secret_key
 
 app.secret_key = get_secret_key()
+app.permanent_session_lifetime = timedelta(days=30)
 
 def password_reset_serializer():
     return URLSafeTimedSerializer(app.secret_key, salt="qubrix-password-reset")
@@ -1105,6 +1106,13 @@ def login():
             password
         ):
             session.clear()
+            remember_value = data.get("remember", False) if hasattr(data, "get") else False
+            session.permanent = remember_value is True or str(remember_value).lower() in {
+                "yes",
+                "true",
+                "1",
+                "on",
+            }
             session["user_id"] = user["id"]
 
             if request.is_json:

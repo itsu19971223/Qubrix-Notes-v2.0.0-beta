@@ -15,7 +15,7 @@
     <meta property="og:type" content="website" />
     <meta property="og:url" content="https://markdown-editor-f0b1.onrender.com/" />
     <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}?v=bug14" />
-    <link rel="stylesheet" href="{{ url_for('static', filename='css/home.css') }}?v=12" />
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/home.css') }}?v=13" />
   </head>
   <body class="home-page">
     <header class="home-header">
@@ -94,9 +94,31 @@
       <footer class="site-footer home-footer"><div><a href="{{ url_for('index') }}">Qubrix Notes</a><span>&copy; 2026 itsu19971223, uSER12157, 123Gamer911</span></div><nav aria-label="Footer navigation"><a href="{{ url_for('demo') }}">Demo</a><a href="{{ url_for('login') }}">Log in</a><a href="{{ url_for('signup') }}">Sign up</a></nav></footer>
     </main>
 
+    <dialog class="cookie-consent" id="cookie-consent" aria-labelledby="cookie-consent-title" aria-describedby="cookie-consent-description">
+      <div class="cookie-consent-card">
+        <h2 id="cookie-consent-title">We use cookies</h2>
+        <p id="cookie-consent-description">We use essential cookies to keep this site working. You can choose whether to allow measurement, marketing, and experience cookies.</p>
+        <div class="cookie-consent-options">
+          <label class="cookie-choice"><span>Functionality <small>Required</small></span><input type="checkbox" checked disabled aria-label="Functionality cookies are always enabled" /></label>
+          <label class="cookie-choice"><span>Measurement</span><input type="checkbox" name="measurement" /></label>
+          <label class="cookie-choice"><span>Marketing</span><input type="checkbox" name="marketing" /></label>
+          <label class="cookie-choice"><span>Experience</span><input type="checkbox" name="experience" /></label>
+        </div>
+        <details class="cookie-consent-details" id="cookie-details">
+          <summary>Learn more</summary>
+          <p>Essential cookies support sign-in and basic site functions. Optional choices are saved in your browser for 180 days. You can change them by clearing the Qubrix Notes cookie preferences.</p>
+        </details>
+        <div class="cookie-consent-actions">
+          <button type="button" id="cookie-reject">Reject all</button>
+          <button type="button" id="cookie-accept">Accept all</button>
+        </div>
+        <button type="button" class="cookie-save" id="cookie-save">Save preferences</button>
+      </div>
+    </dialog>
+
     <aside class="scroll-offer" aria-label="Free account offer"><button class="offer-close" type="button" aria-label="Close offer">&times;</button><p>Free workspace</p><strong>Creating an account is free</strong><span>No purchase needed for any feature.</span><a href="{{ url_for('signup') }}">Create account</a></aside>
     <script src="{{ url_for('static', filename='js/main.js') }}"></script>
-    <script src="{{ url_for('static', filename='js/home.js') }}?v=4"></script>
+    <script src="{{ url_for('static', filename='js/home.js') }}?v=5"></script>
       <script src="{{ url_for('static', filename='js/languages/ja.js') }}?v=3"></script>
       <script src="{{ url_for('static', filename='js/languages/ta.js') }}?v=3"></script>
       <script src="{{ url_for('static', filename='js/i18n.js') }}?v=3"></script>

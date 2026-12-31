@@ -56,6 +56,24 @@
   gap: 13px;
 }
 
+.auth-page .remember-option {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  color: var(--muted);
+  font-size: 0.88rem;
+  cursor: pointer;
+}
+
+.auth-page .remember-option input {
+  width: 17px;
+  min-height: 17px;
+  margin: 0;
+  padding: 0;
+  border-radius: 4px;
+  accent-color: var(--accent);
+}
+
 .auth-page input,
 .auth-page select {
   width: 100%;

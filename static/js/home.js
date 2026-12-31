@@ -2,6 +2,55 @@ const panels = Array.from(
   document.querySelectorAll(".home-card > section[id]")
 );
 
+const cookieDialog = document.getElementById("cookie-consent");
+if (cookieDialog) {
+  const consentCookie = "qubrix_cookie_consent";
+  const cookieChoice = (name) => cookieDialog.querySelector(`[name="${name}"]`);
+  const storedConsent = document.cookie
+    .split("; ")
+    .find((cookie) => cookie.startsWith(`${consentCookie}=`));
+
+  if (!storedConsent) {
+    cookieDialog.showModal();
+  } else {
+    try {
+      const saved = JSON.parse(decodeURIComponent(storedConsent.slice(consentCookie.length + 1)));
+      ["measurement", "marketing", "experience"].forEach((name) => {
+        cookieChoice(name).checked = saved[name] === true;
+      });
+    } catch {
+      cookieDialog.showModal();
+    }
+  }
+
+  const saveConsent = (choices) => {
+    const value = encodeURIComponent(JSON.stringify({
+      functionality: true,
+      measurement: choices.measurement,
+      marketing: choices.marketing,
+      experience: choices.experience,
+      savedAt: Date.now(),
+    }));
+    const secure = window.location.protocol === "https:" ? "; Secure" : "";
+    document.cookie = `${consentCookie}=${value}; Path=/; Max-Age=15552000; SameSite=Lax${secure}`;
+    cookieDialog.close();
+  };
+
+  document.getElementById("cookie-reject")?.addEventListener("click", () => {
+    saveConsent({ measurement: false, marketing: false, experience: false });
+  });
+  document.getElementById("cookie-accept")?.addEventListener("click", () => {
+    saveConsent({ measurement: true, marketing: true, experience: true });
+  });
+  document.getElementById("cookie-save")?.addEventListener("click", () => {
+    saveConsent({
+      measurement: cookieChoice("measurement").checked,
+      marketing: cookieChoice("marketing").checked,
+      experience: cookieChoice("experience").checked,
+    });
+  });
+}
+
 document.documentElement.classList.remove("section-swap-ready");
 document.body.classList.remove("section-swap-ready");
 
