@@ -834,6 +834,12 @@ def update_account():
     if not name or not email:
         flash("Name and email are required.")
         return redirect(url_for("settings"))
+    if len(name) > 100:
+        flash("Name must be 100 characters or fewer.")
+        return redirect(url_for("settings"))
+    if len(email) > 254 or "@" not in email or "." not in email.rsplit("@", 1)[-1]:
+        flash("Enter a valid email address.")
+        return redirect(url_for("settings"))
 
     conn = get_db_connection()
 
@@ -852,6 +858,9 @@ def update_account():
             return redirect(url_for("login"))
 
         if new_password:
+            if len(new_password) < 8:
+                flash("Choose a password with at least 8 characters.")
+                return redirect(url_for("settings"))
             if not current_password or not check_password_hash(
                 existing_user["password_hash"],
                 current_password
@@ -1010,6 +1019,24 @@ def signup():
 
             flash("Name, email, and password are required.")
             return redirect(url_for("signup"))
+        if len(name) > 100:
+            message = "Name must be 100 characters or fewer."
+            if is_json:
+                return jsonify(message=message), 400
+            flash(message)
+            return redirect(url_for("signup"))
+        if len(email) > 254 or "@" not in email or "." not in email.rsplit("@", 1)[-1]:
+            message = "Enter a valid email address."
+            if is_json:
+                return jsonify(message=message), 400
+            flash(message)
+            return redirect(url_for("signup"))
+        if len(password) < 8:
+            message = "Choose a password with at least 8 characters."
+            if is_json:
+                return jsonify(message=message), 400
+            flash(message)
+            return redirect(url_for("signup"))
 
         hashed_password = generate_password_hash(
             password,
@@ -1066,17 +1093,16 @@ def login():
             else request.form
         )
 
-        email = (
-            data.get("email", "")
-            if hasattr(data, "get")
-            else ""
-        ).strip().lower()
+        email_value = data.get("email", "") if hasattr(data, "get") else ""
+        password = data.get("password", "") if hasattr(data, "get") else ""
 
-        password = (
-            data.get("password", "")
-            if hasattr(data, "get")
-            else ""
-        )
+        if not isinstance(email_value, str) or not isinstance(password, str):
+            if request.is_json:
+                return jsonify(message="Email and password must be text."), 400
+            flash("Email and password must be text.")
+            return redirect(url_for("login"))
+
+        email = email_value.strip().lower()
 
         if not email or not password:
             if request.is_json:

@@ -41,7 +41,7 @@ document.addEventListener("DOMContentLoaded", () => {
         remove.className = "task-remove";
         remove.hidden = !canEdit;
         remove.setAttribute("aria-label", `Remove ${task.text}`);
-        remove.textContent = "~";
+        remove.textContent = "Ã—";
         remove.addEventListener("click", () => { tasks.splice(index, 1); render(); });
         item.append(label, remove); list.append(item);
       });
@@ -79,6 +79,20 @@ document.addEventListener("DOMContentLoaded", () => {
     });
     render();
   }
+
+  document.addEventListener("qubrix:access-revoked", () => {
+    if (tasksRoot) {
+      tasksRoot.querySelectorAll("input, button").forEach((control) => {
+        control.disabled = true;
+      });
+    }
+    if (mode === "word" && window.qubrixQuill) {
+      window.qubrixQuill.enable(false);
+      document.querySelectorAll("#quill-toolbar button, #quill-toolbar select").forEach((control) => {
+        control.disabled = true;
+      });
+    }
+  });
 
   if (mode === "word" && source && window.Quill) {
     const quill = new Quill("#quill-editor", { theme: "snow", modules: { toolbar: "#quill-toolbar" }, placeholder: "Write something worth remembering..." });

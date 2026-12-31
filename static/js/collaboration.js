@@ -260,6 +260,7 @@ document.addEventListener("DOMContentLoaded", () => {
     const saveButton = document.getElementById("save-doc-btn");
     if (saveButton) saveButton.hidden = true;
     if (saveStatus) saveStatus.textContent = "Shared access was removed.";
+    document.dispatchEvent(new Event("qubrix:access-revoked"));
     liveEnabled = false;
     window.clearTimeout(pollTimer);
     window.clearTimeout(presenceTimer);
