@@ -1,4 +1,3 @@
-// Loaded synchronously in <head> so the theme is set before first paint.
 (() => {
   const SETTINGS_KEY = "qubrix-settings";
   const systemDark = window.matchMedia("(prefers-color-scheme: dark)");
