@@ -8,26 +8,26 @@
 .editor-page[data-editor-mode="list"] .editor-workspace,
 .editor-page[data-editor-mode="word"] .editor-workspace { display: block; width: min(100% - 40px, 980px); margin: 44px auto; }
 .tool-editor-container { min-height: 0; }
-.task-workspace { max-width: 700px; margin: 0 auto; padding: 38px; border: 1px solid rgba(255,255,255,.1); border-radius: 18px; background: #17243a; box-shadow: 0 24px 70px rgba(0,0,0,.18); }
-.workspace-eyebrow { margin: 0 0 12px; color: #91a5c2; font-size: .7rem; font-weight: 700; letter-spacing: .14em; }
-.task-workspace h2 { margin: 0; color: #f7f7f2; font: 500 clamp(2rem,5vw,3rem)/1.1 Georgia,serif; letter-spacing: -.04em; }
-.workspace-hint { margin: 10px 0 26px; color: #9eabbd; font-size: .92rem; }
+.task-workspace { max-width: 700px; margin: 0 auto; padding: 38px; border: 1px solid rgba(var(--ws-line-rgb), .1); border-radius: 18px; background: var(--ws-panel); box-shadow: 0 24px 70px rgba(0,0,0,.18); }
+.workspace-eyebrow { margin: 0 0 12px; color: var(--ws-accent); font-size: .7rem; font-weight: 700; letter-spacing: .14em; }
+.task-workspace h2 { margin: 0; color: var(--ws-text); font: 500 clamp(2rem,5vw,3rem)/1.1 Georgia,serif; letter-spacing: -.04em; }
+.workspace-hint { margin: 10px 0 26px; color: var(--ws-text-subtle); font-size: .92rem; }
 .task-add-form { display: flex; gap: 10px; margin: 20px 0; }
-.task-new-input { min-width: 0; flex: 1; padding: 13px 15px; border: 1px solid rgba(255,255,255,.13); border-radius: 9px; outline: none; background: #111b2d; color: #f7f7f2; font: inherit; }
-.task-new-input:focus { border-color: #9eabbd; box-shadow: 0 0 0 3px rgba(158,171,189,.13); }
-.task-add-form button { width: 46px; border: 0; border-radius: 9px; background: #f7f7f2; color: #111b2d; font-size: 1.5rem; cursor: pointer; }
+.task-new-input { min-width: 0; flex: 1; padding: 13px 15px; border: 1px solid rgba(var(--ws-line-rgb), .13); border-radius: 9px; outline: none; background: var(--ws-bg); color: var(--ws-text); font: inherit; }
+.task-new-input:focus { border-color: var(--ws-text-subtle); box-shadow: 0 0 0 3px rgba(158,171,189,.13); }
+.task-add-form button { width: 46px; border: 0; border-radius: 9px; background: var(--ws-inverse); color: var(--ws-on-primary); font-size: 1.5rem; cursor: pointer; }
 .task-items { display: grid; gap: 4px; margin: 0; padding: 0; list-style: none; }
-.task-items li { display: flex; min-height: 55px; align-items: center; justify-content: space-between; gap: 12px; border-bottom: 1px solid rgba(255,255,255,.08); }
-.task-items label { display: flex; min-width: 0; align-items: center; gap: 13px; color: #e5eaf1; cursor: pointer; }
-.task-items input { width: 18px; height: 18px; accent-color: #c8d5e5; }
-.task-items input:checked + span { color: #8492a5; text-decoration: line-through; }
-.task-remove { width: 34px; height: 34px; border: 0; border-radius: 7px; background: transparent; color: #9eabbd; font-size: 1rem; cursor: pointer; }
-.task-remove:hover { background: rgba(255,255,255,.08); color: white; }
-.task-empty { padding: 22px 0 4px; color: #8796aa; font-size: .9rem; text-align: center; }
-.checklist-progress { display: grid; gap: 9px; margin-top: 22px; color: #9eabbd; font-size: .78rem; }
-.checklist-progress > div { height: 5px; overflow: hidden; border-radius: 99px; background: #263650; }
-.checklist-progress i { display: block; height: 100%; border-radius: inherit; background: #dfe6ef; transition: width 160ms ease; }
-.document-workspace { max-width: 800px; margin: 0 auto; padding: 30px clamp(20px,6vw,72px) 50px; border: 1px solid rgba(255,255,255,.1); border-radius: 16px; background: #fff; color: #202a38; box-shadow: 0 24px 70px rgba(0,0,0,.2); }
+.task-items li { display: flex; min-height: 55px; align-items: center; justify-content: space-between; gap: 12px; border-bottom: 1px solid rgba(var(--ws-line-rgb), .08); }
+.task-items label { display: flex; min-width: 0; align-items: center; gap: 13px; color: var(--ws-text-item); cursor: pointer; }
+.task-items input { width: 18px; height: 18px; accent-color: var(--ws-check); }
+.task-items input:checked + span { color: var(--ws-text-done); text-decoration: line-through; }
+.task-remove { width: 34px; height: 34px; border: 0; border-radius: 7px; background: transparent; color: var(--ws-text-subtle); font-size: 1rem; cursor: pointer; }
+.task-remove:hover { background: rgba(var(--ws-line-rgb), .08); color: var(--ws-text-strong); }
+.task-empty { padding: 22px 0 4px; color: var(--ws-text-empty); font-size: .9rem; text-align: center; }
+.checklist-progress { display: grid; gap: 9px; margin-top: 22px; color: var(--ws-text-subtle); font-size: .78rem; }
+.checklist-progress > div { height: 5px; overflow: hidden; border-radius: 99px; background: var(--ws-raised); }
+.checklist-progress i { display: block; height: 100%; border-radius: inherit; background: var(--ws-primary-hover); transition: width 160ms ease; }
+.document-workspace { max-width: 800px; margin: 0 auto; padding: 30px clamp(20px,6vw,72px) 50px; border: 1px solid rgba(var(--ws-line-rgb), .1); border-radius: 16px; background: #fff; color: #202a38; box-shadow: 0 24px 70px rgba(0,0,0,.2); }
 .document-workspace .workspace-eyebrow { color: #7e8a9b; }
 #quill-toolbar { border: 0; border-bottom: 1px solid #e7eaf0; padding: 10px 0; }
 #quill-editor { min-height: 520px; border: 0; font: 16px/1.75 Georgia,serif; }
@@ -38,3 +38,4 @@
 .editor-page .app-content{display:flex;flex-direction:column;min-width:0;min-height:0;}
 
 .editor-page .app-content > :first-child{padding-left:calc(104px + env(safe-area-inset-left,0px));}
+:root[data-theme="light"] .editor-page:is([data-editor-mode="todo"],[data-editor-mode="list"],[data-editor-mode="word"]) .editor-workspace { background: transparent; }

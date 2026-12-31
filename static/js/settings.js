@@ -22,7 +22,6 @@ const controls = Array.from(
 const toast = document.getElementById("toast");
 const exportButton = document.getElementById("export-btn");
 const resetButton = document.getElementById("reset-btn");
-const themeMedia = window.matchMedia("(prefers-color-scheme: dark)");
 let toastTimeout;
 
 const readSettings = () => {
@@ -58,16 +57,8 @@ const showToast = (message) => {
   }, 2200);
 };
 
-const applyTheme = () => {
-  const useDarkTheme =
-    settings.theme === "dark" ||
-    (settings.theme === "system" && themeMedia.matches);
-
-  document.body.classList.toggle("dark-theme", useDarkTheme);
-};
-
 const applyAppearance = () => {
-  applyTheme();
+  window.qubrixTheme?.apply(settings.theme);
   document.body.style.fontFamily =
     FONT_FAMILIES[settings.fontFamily] || FONT_FAMILIES.monospace;
   document.body.style.fontSize = `${settings.fontSize}px`;
@@ -116,8 +107,6 @@ controls.forEach((control) => {
     saveSettings();
   });
 });
-
-themeMedia.addEventListener("change", applyTheme);
 
 resetButton?.addEventListener("click", () => {
   if (!window.confirm("Reset all settings to their defaults?")) return;

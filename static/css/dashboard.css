@@ -373,10 +373,10 @@
 .dashboard-delete-button {
   min-height: 36px;
   padding: 0 12px;
-  border: 1px solid rgba(255, 255, 255, 0.12);
+  border: 1px solid rgba(var(--ws-line-rgb), 0.12);
   border-radius: 7px;
   background: transparent;
-  color: #aab6c7;
+  color: var(--ws-text-button);
   font: inherit;
   font-size: 0.8rem;
   cursor: pointer;
@@ -386,7 +386,7 @@
 .dashboard-delete-button:hover {
   border-color: rgba(255, 145, 145, 0.42);
   background: rgba(150, 52, 52, 0.18);
-  color: #ffc3c3;
+  color: var(--ws-danger-hover);
 }
 
 .dashboard-file {
@@ -484,14 +484,14 @@
 
 .dashboard-page,
 .editor-page {
-  background: #111b2d;
-  color: #f7f7f2;
+  background: var(--ws-bg);
+  color: var(--ws-text);
 }
 
 .app-sidebar {
-  border-right: 1px solid rgba(255, 255, 255, 0.08);
-  background: #0d1625;
-  color: #f7f7f2;
+  border-right: 1px solid rgba(var(--ws-line-rgb), 0.08);
+  background: var(--ws-chrome);
+  color: var(--ws-text);
 }
 
 .app-sidebar-brand,
@@ -502,7 +502,7 @@
 .sidebar-saved-document,
 .sidebar-saved-documents h2,
 #sidebar-saved-documents-status {
-  color: #adb8c8;
+  color: var(--ws-text-muted);
 }
 
 .app-sidebar-nav a[aria-current="page"],
@@ -513,42 +513,42 @@
 .app-sidebar-footer button:hover,
 .sidebar-saved-document:hover,
 .sidebar-saved-document[aria-current="page"] {
-  background: #1a2940;
-  color: #fff;
+  background: var(--ws-hover);
+  color: var(--ws-text-strong);
 }
 
 .editor-menu-options {
-  border-color: rgba(255, 255, 255, 0.1);
-  background: #17243a;
+  border-color: rgba(var(--ws-line-rgb), 0.1);
+  background: var(--ws-panel);
 }
 
 .editor-menu-options a {
-  color: #dfe6ef;
+  color: var(--ws-text-soft);
 }
 
 .sidebar-saved-documents,
 .app-sidebar-footer {
-  border-color: rgba(255, 255, 255, 0.08);
+  border-color: rgba(var(--ws-line-rgb), 0.08);
 }
 
 .app-content {
-  background: #111b2d;
+  background: var(--ws-bg);
 }
 
 .dashboard-main {
   width: min(100% - 64px, 1080px);
   padding-top: 64px;
-  color: #f7f7f2;
+  color: var(--ws-text);
 }
 
 .dashboard-welcome {
   align-items: center;
-  border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+  border-bottom: 1px solid rgba(var(--ws-line-rgb), 0.08);
 }
 
 .workspace-kicker,
 .eyebrow {
-  color: #91a5c2;
+  color: var(--ws-accent);
 }
 
 .dashboard-welcome h1 {
@@ -563,80 +563,80 @@
 .file-info small,
 .file-open,
 .empty-files p {
-  color: #9eabbd;
+  color: var(--ws-text-subtle);
 }
 
 .new-document-button,
 .button-primary,
 .save-doc-button,
 .download-md-button {
-  border-color: #fff;
-  background: #fff;
-  color: #111b2d;
+  border-color: var(--ws-primary-bg);
+  background: var(--ws-primary-bg);
+  color: var(--ws-on-primary);
 }
 
 .new-document-button:hover,
 .button-primary:hover,
 .save-doc-button:hover,
 .download-md-button:hover {
-  border-color: #dfe6ef;
-  background: #dfe6ef;
-  color: #111b2d;
+  border-color: var(--ws-primary-hover);
+  background: var(--ws-primary-hover);
+  color: var(--ws-on-primary);
 }
 
 .dashboard-notices,
 .editor-notices {
-  border: 1px solid rgba(255, 255, 255, 0.1);
-  background: #17243a;
-  color: #cbd5e2;
+  border: 1px solid rgba(var(--ws-line-rgb), 0.1);
+  background: var(--ws-panel);
+  color: var(--ws-text-notice);
 }
 
 .section-heading h2,
 .file-info strong {
-  color: #f7f7f2;
+  color: var(--ws-text);
 }
 
 .dashboard-file-list,
 .dashboard-file-list li + li,
 .empty-files {
-  border-color: rgba(255, 255, 255, 0.09);
+  border-color: rgba(var(--ws-line-rgb), 0.09);
 }
 
 .dashboard-file:hover {
-  background: #17243a;
+  background: var(--ws-panel);
 }
 
 .dashboard-file:hover .file-info strong {
-  color: #fff;
+  color: var(--ws-text-strong);
 }
 
 .file-icon {
-  background: #263650;
-  color: #dfe6ef;
+  background: var(--ws-raised);
+  color: var(--ws-text-soft);
 }
 
 .empty-files {
   border-style: solid;
-  background: #17243a;
+  background: var(--ws-panel);
 }
 
 .button-secondary {
-  border-color: rgba(255, 255, 255, 0.12);
-  background: #17243a;
-  color: #fff;
+  border-color: rgba(var(--ws-line-rgb), 0.12);
+  background: var(--ws-panel);
+  color: var(--ws-text-strong);
 }
 
 .button-secondary:hover {
-  border-color: rgba(255, 255, 255, 0.2);
-  background: #1d2d45;
-  color: #fff;
+  border-color: rgba(var(--ws-line-rgb), 0.2);
+  background: var(--ws-panel-hover);
+  color: var(--ws-text-strong);
 }
 
 .dashboard-page .site-footer,
 .editor-page .site-footer {
   width: min(100% - 48px, 1080px);
-  border-top-color: rgba(255, 255, 255, 0.08);
-  color: #7f8da0;
+  border-top-color: rgba(var(--ws-line-rgb), 0.08);
+  color: var(--ws-text-faint);
 }
 
 @media (max-width: 1440px) {
@@ -665,10 +665,10 @@
     align-items: center;
     gap: 8px;
     padding: 0 13px;
-    border: 1px solid rgba(255, 255, 255, 0.14);
+    border: 1px solid rgba(var(--ws-line-rgb), 0.14);
     border-radius: 8px;
-    background: #17243a;
-    color: #f7f7f2;
+    background: var(--ws-panel);
+    color: var(--ws-text);
     font: inherit;
     font-size: 0.86rem;
     font-weight: 600;
@@ -712,7 +712,7 @@
     overflow-y: auto;
     padding-bottom: calc(24px + env(safe-area-inset-bottom, 0px));
     overscroll-behavior: contain;
-    border-right: 1px solid rgba(255, 255, 255, 0.1);
+    border-right: 1px solid rgba(var(--ws-line-rgb), 0.1);
     border-bottom: 0;
     box-shadow: 12px 0 32px rgba(4, 10, 20, 0.35);
     transform: translateX(-100%);
@@ -757,4 +757,9 @@
   .sidebar-backdrop {
     transition: none;
   }
+}
+
+/* Light theme: the closed off-canvas sidebar's dark shadow would show at the screen edge. */
+:root[data-theme="light"] .app-shell:not(.sidebar-is-open) > .app-sidebar {
+  box-shadow: none;
 }

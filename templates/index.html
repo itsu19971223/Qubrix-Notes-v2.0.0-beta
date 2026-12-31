@@ -4,6 +4,7 @@
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
     <meta name="theme-color" content="#0d1625" />
+    <script src="{{ url_for('static', filename='js/theme.js') }}?v=bug14"></script>
     <link
       rel="icon"
       type="image/png"
@@ -12,13 +13,13 @@
     <title>Editor - Qubrix Notes</title>
     <link
       rel="stylesheet"
-      href="{{ url_for('static', filename='css/dashboard.css') }}?v=5"
+      href="{{ url_for('static', filename='css/dashboard.css') }}?v=bug14"
     />
     <link
       rel="stylesheet"
-      href="{{ url_for('static', filename='css/style.css') }}?v=18"
+      href="{{ url_for('static', filename='css/style.css') }}?v=bug14"
     />
-    <link rel="stylesheet" href="{{ url_for('static', filename='css/workspace-tools.css') }}?v=3" />
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/workspace-tools.css') }}?v=bug14" />
     {% if editor_mode == 'word' %}<link href="https://cdn.jsdelivr.net/npm/quill@2.0.3/dist/quill.snow.css" rel="stylesheet" />{% endif %}
   </head>
   <body class="editor-page" data-editor-mode="{{ editor_mode }}">
