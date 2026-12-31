@@ -774,6 +774,7 @@ const initializePage = () => {
               id: mdWriting.dataset.documentId
                 ? Number(mdWriting.dataset.documentId)
                 : null,
+              updated_at: mdWriting.dataset.documentVersion || null,
               title: savedTitle,
               content: savedContent,
               editor_mode: mdWriting.dataset.editorMode || "markdown",
@@ -781,12 +782,22 @@ const initializePage = () => {
           });
           const result = await response.json();
           if (!response.ok) {
+            if (response.status === 409) {
+              mdWriting.dataset.syncConflict = "true";
+              document.dispatchEvent(new Event("qubrix:sync-conflict"));
+            }
             throw new Error(
               result.message || `Save failed (HTTP ${response.status}).`,
             );
           }
 
           mdWriting.dataset.documentId = String(result.id);
+          mdWriting.dataset.documentVersion = result.updated_at;
+          const url = new URL(window.location.href);
+          url.searchParams.delete("new");
+          url.searchParams.delete("mode");
+          url.searchParams.set("document_id", String(result.id));
+          window.history.replaceState(window.history.state, "", url);
           savedContentSnapshot = savedContent;
           savedTitleSnapshot = savedTitle;
           const contentChanged = mdWriting.value !== savedContent;
@@ -886,6 +897,31 @@ const initializePage = () => {
       });
 
       saveButton.addEventListener("click", saveDocument);
+
+      window.qubrixApplyRemoteDocument = (remote, force = false) => {
+        if (typeof remote?.content !== "string") return false;
+        if (!force) {
+          if (saveInProgress || remote.updated_at <= mdWriting.dataset.documentVersion) return false;
+          if (hasUnsavedChanges()) {
+            if (mdWriting.dataset.syncConflict !== "true") {
+              mdWriting.dataset.syncConflict = "true";
+              document.dispatchEvent(new Event("qubrix:sync-conflict"));
+            }
+            return false;
+          }
+        }
+        mdWriting.value = remote.content;
+        titleInput.value = remote.title;
+        document.dispatchEvent(new CustomEvent("qubrix:remote-document", { detail: remote }));
+        updatePreview();
+        savedContentSnapshot = mdWriting.value;
+        savedTitleSnapshot = titleInput.value.trim() || "Untitled";
+        mdWriting.dataset.documentVersion = remote.updated_at;
+        mdWriting.dataset.dirty = "false";
+        mdWriting.dataset.syncConflict = "false";
+        saveStatus.textContent = "Updated";
+        return true;
+      };
     }
 
     if (titleInput && downloadFormat && downloadButton) {

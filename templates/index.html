@@ -54,8 +54,12 @@
             placeholder="Untitled"
             aria-label="Document title"
             value="{{ document.title if document else '' }}"
+            {% if not can_edit %}readonly{% endif %}
           />
-          <button type="button" id="save-doc-btn" class="save-doc-button">Save</button>
+          <button type="button" id="save-doc-btn" class="save-doc-button" {% if not can_edit %}hidden{% endif %}>Save</button>
+          {% if is_owner %}<button type="button" id="share-doc-btn" class="share-doc-button">Share</button>{% endif %}
+          <button type="button" id="use-latest-update" class="share-doc-button" hidden>Use latest version</button>
+          <span id="live-collaborators" class="live-collaborators"></span>
           <span id="save-status" role="status" aria-live="polite"></span>
           {% if editor_mode not in ['todo', 'list'] %}
           <select id="download-format" aria-label="Download format">
@@ -95,6 +99,25 @@
         <button type="button" id="confirm-markdown-download" class="save-doc-button">Download anyway</button>
       </div>
     </dialog>
+    {% if is_owner %}
+    <dialog id="share-dialog" class="share-dialog" aria-labelledby="share-title">
+      <form id="share-invite-form" class="share-invite-form">
+        <h2 id="share-title">Share note</h2>
+        <label for="share-email">Email</label>
+        <input type="email" id="share-email" maxlength="254" required />
+        <label for="share-permission">Permission</label>
+        <select id="share-permission">
+          <option value="edit">Can edit</option>
+          <option value="view">Can view</option>
+        </select>
+        <button type="submit" class="save-doc-button">Invite</button>
+        <output id="share-feedback" aria-live="polite"></output>
+        <h3>Collaborators</h3>
+        <ul id="collaborator-list" class="collaborator-list"></ul>
+        <button type="button" id="close-share-dialog" class="discard-doc-button">Close</button>
+      </form>
+    </dialog>
+    {% endif %}
     <main class="editor-workspace">
       <section class="md-editor-container{% if editor_mode in ['todo', 'list'] %} tool-editor-container{% endif %}" aria-label="{{ 'Document editor' if editor_mode == 'word' else 'Markdown editor' }}">
         {% if editor_mode == 'todo' %}
@@ -120,6 +143,9 @@
             aria-label="Markdown input"
             data-document-id="{{ document.id if document else '' }}"
             data-editor-mode="{{ editor_mode }}"
+            data-document-version="{{ document.updated_at.isoformat() if document else '' }}"
+            data-can-edit="{{ 'true' if can_edit else 'false' }}"
+            {% if not can_edit %}readonly{% endif %}
           >{{ document.content if document else '' }}</textarea>
         </div>
       </section>
@@ -137,9 +163,10 @@
     ></script>
     {% if editor_mode == 'word' %}<script src="{{ url_for('static', filename='js/workspace-tools.js') }}?v=4" defer></script>{% endif %}
     <script
-      src="{{ url_for('static', filename='js/main.js') }}?v=20"
+      src="{{ url_for('static', filename='js/main.js') }}?v=21"
       defer
     ></script>
+    <script src="{{ url_for('static', filename='js/collaboration.js') }}?v=2" defer></script>
       <script src="{{ url_for('static', filename='js/languages/ja.js') }}?v=3"></script>
       <script src="{{ url_for('static', filename='js/languages/ta.js') }}?v=3"></script>
       <script src="{{ url_for('static', filename='js/i18n.js') }}?v=3"></script>

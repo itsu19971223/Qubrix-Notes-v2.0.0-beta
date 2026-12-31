@@ -341,7 +341,7 @@ def editor():
         else:
             document = conn.execute(
                 """
-                SELECT id, title, content, editor_mode
+                SELECT id, title, content, editor_mode, updated_at
                 FROM public.documents
                 WHERE user_id = %s
                 ORDER BY updated_at DESC, id DESC

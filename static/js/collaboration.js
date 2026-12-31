@@ -79,7 +79,7 @@ document.addEventListener("DOMContentLoaded", () => {
     shareButton.addEventListener("click", async () => {
       showShareMessage("");
       if (!documentId()) {
-        showShareMessage("Save the note before sharing it.");
+        if (saveStatus) saveStatus.textContent = "Save the note before sharing it.";
         return;
       }
       dialog.showModal();
@@ -109,6 +109,8 @@ document.addEventListener("DOMContentLoaded", () => {
         emailInput.value = "";
         showShareMessage("Note shared successfully.");
         await loadCollaborators();
+        window.clearTimeout(pollTimer);
+        pollLiveDocument();
       } catch (error) {
         showShareMessage(error.message || "Could not share this note.");
       } finally {
@@ -120,7 +122,6 @@ document.addEventListener("DOMContentLoaded", () => {
   let liveEnabled = false;
   let liveConflict = false;
   let pollTimer = null;
-  let saveTimer = null;
   let presenceTimer = null;
   let presenceHeartbeat = null;
   let presencePending = false;
@@ -253,19 +254,6 @@ document.addEventListener("DOMContentLoaded", () => {
     presenceTimer = window.setTimeout(sendPresence, 120);
   };
 
-  const scheduleAutosave = () => {
-    if (!liveEnabled || liveConflict || source.dataset.canEdit === "false" || !documentId()) return;
-    window.clearTimeout(saveTimer);
-    saveTimer = window.setTimeout(async () => {
-      if (source.dataset.dirty !== "true") return;
-      if (typeof window.qubrixSaveDocument !== "function") return;
-      const saved = await window.qubrixSaveDocument();
-      if (!saved && source.dataset.syncConflict !== "true" && source.dataset.dirty === "true") {
-        saveTimer = window.setTimeout(scheduleAutosave, 500);
-      }
-    }, 400);
-  };
-
   const stopForRevokedAccess = () => {
     source.readOnly = true;
     if (titleInput) titleInput.readOnly = true;
@@ -274,7 +262,6 @@ document.addEventListener("DOMContentLoaded", () => {
     if (saveStatus) saveStatus.textContent = "Shared access was removed.";
     liveEnabled = false;
     window.clearTimeout(pollTimer);
-    window.clearTimeout(saveTimer);
     window.clearTimeout(presenceTimer);
     if (presenceHeartbeat !== null) window.clearInterval(presenceHeartbeat);
     presenceHeartbeat = null;
@@ -283,10 +270,7 @@ document.addEventListener("DOMContentLoaded", () => {
   };
 
   const pollLiveDocument = async () => {
-    if (!documentId()) {
-      pollTimer = window.setTimeout(pollLiveDocument, 900);
-      return;
-    }
+    if (!documentId()) return;
     try {
       const response = await fetch(liveUrl(), { cache: "no-store" });
       if ([401, 403, 404].includes(response.status)) {
@@ -325,18 +309,18 @@ document.addEventListener("DOMContentLoaded", () => {
         window.clearInterval(presenceHeartbeat);
         presenceHeartbeat = null;
       }
-      pollTimer = window.setTimeout(pollLiveDocument, liveEnabled ? 700 : 1800);
+      window.clearTimeout(pollTimer);
+      if (liveEnabled) pollTimer = window.setTimeout(pollLiveDocument, document.hidden ? 10000 : 700);
     } catch (error) {
       console.warn("Could not sync collaborators:", error);
       pollTimer = window.setTimeout(pollLiveDocument, 1800);
     }
   };
 
-  source.addEventListener("input", () => { scheduleAutosave(); schedulePresence(); });
+  source.addEventListener("input", schedulePresence);
   source.addEventListener("keyup", schedulePresence);
   source.addEventListener("mouseup", schedulePresence);
   source.addEventListener("scroll", () => renderRemoteCursors());
-  titleInput?.addEventListener("input", scheduleAutosave);
   document.addEventListener("qubrix:sync-conflict", () => {
     liveConflict = true;
     if (useLatestButton) {
