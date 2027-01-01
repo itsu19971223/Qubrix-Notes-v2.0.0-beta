@@ -27,8 +27,7 @@
 
   apply();
   systemDark.addEventListener("change", () => apply());
-  // Keep other open tabs, and pages restored with Back, up to date.
-  window.addEventListener("storage", (event) => {
+    window.addEventListener("storage", (event) => {
     if (event.key === SETTINGS_KEY || event.key === null) apply(readPreference());
   });
   window.addEventListener("pageshow", (event) => {
