@@ -293,6 +293,7 @@ def dashboard():
         return render_template(
             "dashboard.html", current_user=user, documents=documents
         )
+    # bug under here (exposes sever trce backs to users)
     except Exception as exc:
         return f"<pre>{traceback.format_exc()}</pre>", 500
 

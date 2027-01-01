@@ -27,8 +27,6 @@ const renderInlineMarkdown = (text) => {
     protect(`<u>${renderInlineMarkdown(content)}</u>`),
   );
   let html = escHtml(text);
-  // Protect code spans, images and links from emphasis processing, so
-  // underscores inside URLs / snake_case are never turned into <em>.
   html = html.replace(/!\[([^\]]*)\]\(([^)]+)\)/g, (match, alt, src) =>
     protect(`<img src="${sanitizeUrl(src)}" alt="${alt}" />`),
   );
@@ -47,8 +45,6 @@ const renderInlineMarkdown = (text) => {
       )}`,
   );
   html = html.replace(/\*\*(.+?)\*\*/g, "<strong>$1</strong>");
-  // Underscore emphasis only at word boundaries (CommonMark rule):
-  // _italic_ and __bold__ work, snake_case_name and a_b_c stay literal.
   html = html.replace(
     /(?<![A-Za-z0-9_])__(?=\S)(.+?)(?<=\S)__(?![A-Za-z0-9_])/g,
     "<strong>$1</strong>",
@@ -444,9 +440,6 @@ const downloadFile = (content, filename, mimeType) => {
   window.setTimeout(() => URL.revokeObjectURL(url), 1000);
 };
 
-// Word mode stores Quill HTML while Markdown mode stores Markdown source.
-// Normalize rich text through Markdown so all three downloads share the same
-// readable content and DOCX can retain headings, lists, and inline emphasis.
 const htmlToMarkdown = (html) => {
   const parsed = new DOMParser().parseFromString(html, "text/html");
   const inline = (node) => {
@@ -457,7 +450,6 @@ const htmlToMarkdown = (html) => {
     if (tag === "br") return "\n";
     if (tag === "strong" || tag === "b") return `**${content}**`;
     if (tag === "em" || tag === "i") return `*${content}*`;
-    // Markdown has no underline syntax, so keep the text and omit the HTML tag.
     if (tag === "u") return content;
     if (tag === "s" || tag === "del" || tag === "strike") return `~~${content}~~`;
     if (tag === "code") return `\`${content}\``;
@@ -702,9 +694,6 @@ const initializePage = () => {
   if (mdWriting && mdReading) {
     mdWriting.dataset.dirty = "false";
 
-    // Older Word-mode saves can contain HTML while being opened in the
-    // Markdown editor. Convert simple rich-text blocks to readable text so
-    // users don't see literal tags such as <p>...</p> in the editor.
     if (mdWriting.dataset.editorMode === "markdown") {
       const markupPattern = /<\/?(?:p|div|br|strong|em|b|i|u|h[1-6]|ul|ol|li|blockquote)\b/i;
       let htmlSource = mdWriting.value;
@@ -886,8 +875,6 @@ const initializePage = () => {
       });
 
       discardChangesButton?.addEventListener("click", () => {
-        // Treat the current editor values as the accepted discard baseline so
-        // the beforeunload guard does not see them as unsaved during navigation.
         savedContentSnapshot = mdWriting.value;
         savedTitleSnapshot = titleInput?.value.trim() || "Untitled";
         mdWriting.dataset.dirty = "false";

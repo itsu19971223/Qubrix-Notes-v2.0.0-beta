@@ -107,10 +107,9 @@ controls.forEach((control) => {
     saveSettings();
   });
 });
-
+//pla fix bugs line111 and under (resetting setting may faul when browser storage unavail)
 resetButton?.addEventListener("click", () => {
   if (!window.confirm("Reset all settings to their defaults?")) return;
-
   settings = { ...DEFAULT_SETTINGS };
   localStorage.removeItem(SETTINGS_KEY);
   updateControls();
